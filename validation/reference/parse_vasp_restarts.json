@@ -1,0 +1,49 @@
+{
+ "about": "VASP OUTCAR without stress (ISIF = 0), three runs in one file : POTIM 0.25, 1, 1 fs, the second starts from the last positions of the first",
+ "environment": {
+  "commit": "3.5-2-g6e26ceb-dirty",
+  "python": "3.14.2",
+  "numpy": "2.4.1",
+  "scipy": "1.17.0",
+  "platform": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+  "cpus": 16
+ },
+ "commands": [
+  {
+   "command": "VaspParser.py -f pyrolite.+24CO2+12H2O.T2000K.a25.structb.outcar",
+   "code": 0,
+   "time": 1.12
+  }
+ ],
+ "numbers": {
+  "natom": 414,
+  "snapshots": 117,
+  "last_time": 88.5,
+  "mean_InternalEnergy": -2324.43767997436,
+  "mean_TotalElectronicEnergy": -2440.688028965811,
+  "mean_ElectronicEntropy": 7.439592282051283,
+  "mean_KineticEnergyIons": 108.81075671794888,
+  "mean_EnergyWithDrift": -2330.9143515470087,
+  "mean_Enthalpy": 0.0,
+  "mean_Temperature": 2038.2376068376066,
+  "mean_Pressure": 0.0,
+  "mean_Density": 0.822999999999998,
+  "mean_stress_xx": 0.0,
+  "mean_stress_yy": 0.0,
+  "mean_stress_zz": 0.0,
+  "mean_stress_xy": 0.0,
+  "mean_stress_yz": 0.0,
+  "mean_stress_zx": 0.0,
+  "mean_volume": 15625.0,
+  "msd_first_last": 1.0531409768057969,
+  "rms_velocity_last": 0.01962376688639554,
+  "rms_force_last": 2.508682837620182,
+  "mean_xcart_last": 12.165100636070854,
+  "runs": 3.0,
+  "repeated step": 38.0,
+  "constant from": 39.0
+ },
+ "files": {
+  "pyrolite.+24CO2+12H2O.T2000K.a25.structb.outcar.umd.dat": "8234d8ef64e162fb617e0d93373b18ab65108eed889cf23011bcca14ab913e91"
+ }
+}

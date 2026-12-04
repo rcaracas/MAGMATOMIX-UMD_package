@@ -1,0 +1,46 @@
+{
+ "about": "the same with -i 39 -s 2 : the steps of 1 fs alone",
+ "environment": {
+  "commit": "3.5-2-g6e26ceb-dirty",
+  "python": "3.14.2",
+  "numpy": "2.4.1",
+  "scipy": "1.17.0",
+  "platform": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+  "cpus": 16
+ },
+ "commands": [
+  {
+   "command": "VaspParser.py -f pyrolite.+24CO2+12H2O.T2000K.a25.structb.outcar -i 39 -s 2",
+   "code": 0,
+   "time": 0.79
+  }
+ ],
+ "numbers": {
+  "natom": 414,
+  "snapshots": 40,
+  "last_time": 78.0,
+  "mean_InternalEnergy": -2441.0843584749996,
+  "mean_TotalElectronicEnergy": -2558.2356756749996,
+  "mean_ElectronicEntropy": 7.344238174999999,
+  "mean_KineticEnergyIons": 109.80707902500004,
+  "mean_EnergyWithDrift": -2446.9679987499994,
+  "mean_Enthalpy": 0.0,
+  "mean_Temperature": 2056.9049999999997,
+  "mean_Pressure": 0.0,
+  "mean_Density": 0.8230000000000002,
+  "mean_stress_xx": 0.0,
+  "mean_stress_yy": 0.0,
+  "mean_stress_zz": 0.0,
+  "mean_stress_xy": 0.0,
+  "mean_stress_yz": 0.0,
+  "mean_stress_zx": 0.0,
+  "mean_volume": 15625.0,
+  "msd_first_last": 0.9329099995214974,
+  "rms_velocity_last": 0.01962376688639554,
+  "rms_force_last": 2.508682837620182,
+  "mean_xcart_last": 12.165100636070854
+ },
+ "files": {
+  "pyrolite.+24CO2+12H2O.T2000K.a25.structb.outcar.umd.dat": "0435cd643724bc8805cd4aad3115717aac28ad9c88f4bd5da7ce0e1bbb7ea363"
+ }
+}

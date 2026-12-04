@@ -142,9 +142,16 @@ CASES = []
 CP2K = ['cp2k/position.xyz','cp2k/velocity.xyz','cp2k/force.xyz','cp2k/log.out','cp2k/stress.out','cp2k/main_2.out']
 CP2K_ARGS = ['-f','position.xyz','-v','velocity.xyz','-r','force.xyz','-e','log.out','-a','stress.out','-c','main_2.out']  #the cell from the MD_INI| lines of
 #the main output of a later segment of the same NVT run (steps 75266-76266 ; the trajectory files are steps 9001-10001) : 14.6 A cubic
+VASP3 = 'pyrolite.+24CO2+12H2O.T2000K.a25.structb.outcar'  #pyrolite + 24 CO2 + 12 H2O, 414 atoms, 2000 K, 25 A box : 3 runs, 118 ionic steps
 CASES += [
     Case('parse_vasp_zns',['zns.T1000K.prod.outcar'],[('VaspParser.py',['-f','zns.T1000K.prod.outcar'])],
          [digest('zns.T1000K.prod.outcar.umd.dat')],about='VASP OUTCAR, ZnS 1000 K, on-the-fly ML (10000 steps, 57 DFT)'),
+    Case('parse_vasp_restarts',[VASP3],[('VaspParser.py',['-f',VASP3])],
+         [digest(VASP3+'.umd.dat'),stdout(0,'runs',r'The file holds (\d+) runs'),stdout(0,'repeated step',r'from the positions of step (\d+)'),
+          stdout(0,'constant from',r'parse again with -i (\d+)')],
+         about='VASP OUTCAR without stress (ISIF = 0), three runs in one file : POTIM 0.25, 1, 1 fs, the second starts from the last positions of the first'),
+    Case('parse_vasp_restarts_is',[VASP3],[('VaspParser.py',['-f',VASP3,'-i','39','-s','2'])],
+         [digest(VASP3+'.umd.dat')],about='the same with -i 39 -s 2 : the steps of 1 fs alone'),
     Case('parse_abinit',['abinit.exMD.output'],[('AbinitParser.py',['-f','abinit.exMD.output'])],
          [digest('abinit.exMD.output.umd.dat')],about='ABINIT 6.4.1 Langevin MD, Mg7Si8O24Fe, non-orthogonal cell'),
     Case('parse_abinit_is',['abinit.exMD.output'],[('AbinitParser.py',['-f','abinit.exMD.output','-i','10','-s','3'])],

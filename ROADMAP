@@ -21,6 +21,8 @@ exchange_umd.py -c, exchange between two condensed phases (He between liquid iro
 v3.5 (November 2026): CastepParser.py (CASTEP .md trajectories, masses found from the file), msrd_umd.py (mean square relative
 displacements of the bonds of coordination polyhedra), umd_workflow.py runs the basic analyses only (the advanced ones by hand),
 windows with a Done button.
+v3.5.1 (December 2026): VaspParser.py reads runs without stress (ISIF = 0), OUTCARs of VASP 5 (no copy of the INCAR) and files
+that hold several runs one after the other, each with its own time step.
 
 MAJOR AIMS for the v2.0:
 speciation: chemical (pair) bonds

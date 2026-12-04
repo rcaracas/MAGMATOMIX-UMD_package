@@ -7,7 +7,28 @@ import sys,getopt,os.path,math
 import crystallography as cr
 import umd_processes_fast as umdpf
 
+AMU_A2FS2 = 103.6426966         #1 amu A^2/fs^2 in eV
+SAME = 2.0e-5                   #A : positions equal to the 5 decimals of the OUTCAR
+OFF = 4.0                       #a run continues the former one when the kinetic energy of its first move is within this factor of EKIN
+
+def junction_move(MyCrystal,oldpos):#Move of the atoms from oldpos to the current positions, by the nearest image : the largest one (A) and
+    #sum of m d^2 / 2 (eV fs^2 ; divided by the square of the time step, the kinetic energy of the move)
+    largest = 0.0
+    md2 = 0.0
+    for jatom in range(MyCrystal.natom):
+        dcart = [MyCrystal.atoms[jatom].xcart[ii] - oldpos[jatom].xcart[ii] for ii in range(3)]
+        dred = [sum(MyCrystal.gprimd[ii][jj]*dcart[jj] for jj in range(3)) for ii in range(3)]
+        dred = [x - round(x) for x in dred]
+        d2 = sum(sum(dred[jj]*MyCrystal.rprimd[jj][ii] for jj in range(3))**2 for ii in range(3))
+        largest = max(largest,d2)
+        md2 += 0.5*AMU_A2FS2*MyCrystal.masses[MyCrystal.typat[jatom]]*d2
+    return(math.sqrt(largest),md2)
+
 def read_outcar(FileName,InitialStep,SkipStep):
+    #An OUTCAR may hold several runs, one after the other (restarts written into the same file), each with its own POTIM : the time of a
+    #snapshot is the sum of the time steps before it, its velocities the move from the former step over the time step of that move. The
+    #first step of a run that starts again from the last positions of the former run is not written twice. Without stress in the file
+    #(ISIF = 0, the default of VASP for molecular dynamics) the Pressure and the StressTensor are 0.
     #read poscar file
     print ('Reading outcar file ',FileName,' from initial step ',InitialStep,' writing every ',SkipStep)
     switch = False
@@ -16,13 +37,28 @@ def read_outcar(FileName,InitialStep,SkipStep):
     istep = 0
     positionsread = False         #True once the positions of the current ionic step have been read ; on-the-fly ML learning steps print them twice (ML and DFT blocks)
     MyCrystal = cr.Lattice()
-    TimeStep = 1.0
     newfile = FileName + '.umd.dat'
     nf = open(newfile,'w')
     nf.close()
     atomictype = 0
     CurrentTime = 0.0
-    TimeStep = 0.0
+    TimeStep = 0.0              #POTIM of the current run
+    StepTime = 0.0              #time step of the move into the step being read (POTIM of the run that made the move)
+    timebase = 0.0              #the time of a step is timebase + (istep - stepbase)*basetime, so that a run with one time step keeps
+    stepbase = InitialStep      #the times istep*POTIM of the former versions of the parser
+    basetime = None
+    lasttime = 0.0              #time of the last snapshot written
+    nwritten = 0
+    nrun = 0                    #runs found in the file
+    junction = False            #True until the first complete step of a run that follows another one
+    newrun = False              #True until the first step written of such a run
+    formertime = 0.0            #POTIM of the former run
+    constantfrom = 0            #first step of the last run that has another POTIM than the run before it
+    lastpos = None              #positions of the last complete step
+    nostress = 0                #steps without stress
+    stepstress = True           #False for a step without stress
+    steptimes = []              #[time step, number of steps from -i on, first step] of each stretch of the file with one time step
+    notes = []
     flagscalee = -1
     with open(FileName,'r') as ff:
         while True:
@@ -121,13 +157,45 @@ def read_outcar(FileName,InitialStep,SkipStep):
                     flagrprimd = -1
                 if (entry[0]=='direct'):
                     flagrprimd = flagrprimd + 1
+                if entry[0][:5] == 'vasp.' and entry[0][5:6].isdigit():        #first line of the output of a run
+                    nrun += 1
+                    if nrun > 1:
+                        #the former run may have stopped in the middle of a step, also of its positions : back to the last complete step
+                        if lastpos is not None:
+                            for jatom in range(MyCrystal.natom):
+                                MyCrystal.atoms[jatom].xcart = lastpos[jatom]
+                            junction = True
+                        switch = False
+                        positionsread = False
+                        iatom = -1
+                        flagrprimd = -1
+                        flagscalee = -1
+                        formertime = TimeStep
+                        newrun = True
+                if entry[0] == 'ions' and len(entry) > 4 and entry[1] == 'per' and nrun > 1:
+                    if [int(x) for x in entry[4:]] != MyCrystal.types:
+                        print('Error. Run',nrun,'of the file has other atoms (ions per type',' '.join(entry[4:]),') than the first run (',
+                              ' '.join(str(x) for x in MyCrystal.types),'). Parse the runs separately.')
+                        sys.exit()
+                #POTIM : the line of the list of parameters (every version of VASP), or the copy of the INCAR (VASP 6)
+                if entry[0] == 'POTIM' and len(entry) > 2 and entry[1] == '=' and (len(entry) == 3 or 'time-step' in entry):
+                    try:
+                        TimeStep = float(entry[2])
+                    except ValueError:
+                        pass
+                    if StepTime == 0.0:
+                        StepTime = TimeStep
             if(switch==False):
-                if (len(entry)==3 and entry[0]=='POTIM'):
-                    TimeStep=float(entry[2])
                 if len(entry) >= 9 and entry[4] == '=-STRESS':
                     switch = True
                 elif len(entry) >= 9 and entry[3] == '=-STRESS':
                     switch = True
+                elif len(entry) >= 2 and entry[0] == 'POSITION' and entry[1] == 'TOTAL-FORCE':
+                    #no stress before the positions (ISIF = 0) : the step starts here
+                    switch = True
+                    stepstress = False
+                    MyCrystal.stress = [0.0 for _ in range(6)]
+                    MyCrystal.pressure = 0.0
                 else:
                     continue
             if (switch==True and len(entry)>0):
@@ -175,6 +243,7 @@ def read_outcar(FileName,InitialStep,SkipStep):
                         line = ff.readline()
                         line=line.strip()
                         entry=line.split()
+                        if len(entry) == 0: break               #file cut in the table
                         MyCrystal.atoms[ii].magnet = float(entry[len(entry)-1])
 
                 if line == 'total charge':           #reading the atomi charges
@@ -185,6 +254,7 @@ def read_outcar(FileName,InitialStep,SkipStep):
                         line = ff.readline()
                         line=line.strip()
                         entry=line.split()
+                        if len(entry) == 0: break               #file cut in the table
                         MyCrystal.atoms[ii].charge = float(entry[len(entry)-1])
                 if (entry[0] == 'kinetic'):               #reading kinetic energy of ions
                     if (len(entry) > 2):
@@ -201,8 +271,48 @@ def read_outcar(FileName,InitialStep,SkipStep):
                             #Once istep >= InitialStep, we can compute the velocities, diffcoord etc. and print the umd
                             switch = False
                             positionsread = False
+                            if StepTime == 0.0:
+                                print('Error. No time step (POTIM) found in',FileName,'before its first ionic step')
+                                sys.exit()
+                            nomove = False
+                            if nrun == 0:
+                                nrun = 1
+                            if junction:
+                                #first complete step of a run that follows another one : does it continue it ?
+                                junction = False
+                                (largest,md2) = junction_move(MyCrystal,oldpos)
+                                if largest < SAME:
+                                    #the run starts again from the positions of the last step of the former run : not written twice
+                                    notes.append('Run ' + str(nrun) + ' starts again from the positions of step ' + str(istep) + ', the last complete step of the former run : its first step is left out, and step ' + str(istep+1) + ' is its second step.')
+                                    StepTime = TimeStep
+                                    stepstress = True
+                                    lastpos = [MyCrystal.atoms[jatom].xcart for jatom in range(MyCrystal.natom)]
+                                    continue
+                                ratio = md2/(StepTime*StepTime*MyCrystal.kineticenergy) if MyCrystal.kineticenergy > 0.0 else 1.0
+                                if 1.0/OFF < ratio < OFF:
+                                    notes.append('Run ' + str(nrun) + ' continues the former run : its first step is step ' + str(istep+1) + ', one time step of ' + str(StepTime) + ' fs after step ' + str(istep) + ' (kinetic energy of this move / EKIN = ' + str(round(ratio,3)) + ').')
+                                else:
+                                    nomove = True
+                                    notes.append('WARNING. Run ' + str(nrun) + ' does not continue the former run : from step ' + str(istep) + ' to its first step (step ' + str(istep+1) + ') the atoms move by up to ' + str(round(largest,3)) + ' A, with a kinetic energy of ' + str(round(ratio,3)) + ' times EKIN. The velocities of this snapshot are set to 0 and the atoms are followed by the nearest image. Check that the runs belong together, or parse them separately.')
                             istep = istep + 1
+                            if not stepstress:
+                                nostress += 1
+                                stepstress = True
+                            lastpos = [MyCrystal.atoms[jatom].xcart for jatom in range(MyCrystal.natom)]
+                            if newrun:
+                                newrun = False
+                                if TimeStep != formertime:
+                                    constantfrom = istep
                             if istep >= InitialStep:
+                                #the move into the first snapshot of -i (time 0) does not count
+                                movetime = TimeStep if (istep == InitialStep and InitialStep > 0) else StepTime
+                                if movetime != basetime:        #first step, or another time step : the times go on from the former step
+                                    timebase = CurrentTime
+                                    stepbase = max(istep-1,InitialStep)
+                                    basetime = movetime
+                                    steptimes.append([movetime,0,istep])
+                                CurrentTime = timebase + (istep-stepbase)*basetime
+                                steptimes[-1][1] += 1
                                 #the unwrapping is done at every MD step, also those not written (-s SkipStep), so that no jump across a cell face is missed
                                 for jatom in range(MyCrystal.natom):
                                     #minimum-image unwrapping done in reduced coordinates, so that it is valid for non-orthogonal cells:
@@ -220,7 +330,7 @@ def read_outcar(FileName,InitialStep,SkipStep):
                                             addphase_cart[ii] += addphase[jj] * MyCrystal.rprimd[jj][ii]
                                         phase[jatom][ii] += addphase_cart[ii]
                                     for ii in range(3):
-                                        MyCrystal.atoms[jatom].vels[ii] = (MyCrystal.atoms[jatom].xcart[ii] - oldpos[jatom].xcart[ii] + addphase_cart[ii]) / TimeStep
+                                        MyCrystal.atoms[jatom].vels[ii] = 0.0 if nomove else (MyCrystal.atoms[jatom].xcart[ii] - oldpos[jatom].xcart[ii] + addphase_cart[ii]) / StepTime
                             if istep >= InitialStep and (istep - InitialStep) % SkipStep == 0:
                                 for jatom in range(MyCrystal.natom):
                                     for ii in range(3):
@@ -229,7 +339,10 @@ def read_outcar(FileName,InitialStep,SkipStep):
                                             MyCrystal.atoms[jatom].xred[ii] = MyCrystal.atoms[jatom].xred[ii] + MyCrystal.gprimd[ii][jj]*MyCrystal.atoms[jatom].xcart[jj]
                                         MyCrystal.atoms[jatom].xred[ii] -= math.floor(MyCrystal.atoms[jatom].xred[ii])
                                 #the timestep written in the UMD file is the time between two written snapshots, as expected by the analysis scripts
-                                (CurrentTime,_) = umdpf.print_snapshots(FileName,MyCrystal,TimeStep*SkipStep,(istep-InitialStep)*TimeStep,diffcoords)
+                                umdpf.print_snapshots(FileName,MyCrystal,TimeStep*SkipStep,CurrentTime,diffcoords)
+                                lasttime = CurrentTime
+                                nwritten += 1
+                            StepTime = TimeStep                     #the next move is made by the current run
                 if (entry[0]=='kin.'):          #reading the temperature
                     if len(entry) == 7:
                         MyCrystal.temperature = float(entry[5])
@@ -239,15 +352,21 @@ def read_outcar(FileName,InitialStep,SkipStep):
                     else:
                         print('defect on the temperature line',entry)
                 if (iatom>-1):                  #reading the atomic positions
-
+                    try:
+                        numbers = [float(entry[ii]) for ii in range(6)]
+                    except (ValueError,IndexError):
+                        #a run stopped while it wrote its positions : the step is not complete, and is left at the first line of the next run
+                        iatom = -1
+                        switch = False
+                        continue
                     MyCrystal.atoms[iatom].xred = [0.0,0.0,0.0]
                     MyCrystal.atoms[iatom].vels = [0.0,0.0,0.0]
                     if not positionsread:       #the previous positions are kept only at the first positions block of the ionic step
                         oldpos[iatom].xcart = MyCrystal.atoms[iatom].xcart
-                    MyCrystal.atoms[iatom].xcart = [float(entry[0]),float(entry[1]),float(entry[2])]
+                    MyCrystal.atoms[iatom].xcart = numbers[0:3]
                     if istep == 0:              #first ionic step: there is no previous position, so take the current one (no phase, zero velocity)
                         oldpos[iatom].xcart = list(MyCrystal.atoms[iatom].xcart)
-                    MyCrystal.atoms[iatom].forces = [float(entry[3]),float(entry[4]),float(entry[5])]
+                    MyCrystal.atoms[iatom].forces = numbers[3:6]
                     iatom = iatom + 1
                     if (iatom==MyCrystal.natom):
                         iatom = -1
@@ -255,7 +374,26 @@ def read_outcar(FileName,InitialStep,SkipStep):
                 if (entry[0]=='POSITION'):
                     line = ff.readline()
                     iatom = 0
-    return(CurrentTime,TimeStep)
+    #what the user should know about the file
+    if nrun > 1:
+        print('The file holds',nrun,'runs, one after the other.')
+    for note in notes:
+        print(note)
+    if istep == 0:
+        print('WARNING. No complete ionic step found in',FileName,': the UMD file has no snapshot.')
+    elif nwritten == 0:
+        print('WARNING. No snapshot written : the file has',istep,'complete ionic steps, fewer than -i',InitialStep)
+    if nostress == istep and istep > 0:
+        print('No stress in the OUTCAR (ISIF = 0) : Pressure and StressTensor are 0 in every snapshot. Run VASP with ISIF = 2 to have them.')
+    elif nostress > 0:
+        print('No stress in',nostress,'of the',istep,'steps (ISIF = 0 in some runs) : Pressure and StressTensor are 0 in their snapshots.')
+    if len(steptimes) > 1:
+        print('WARNING. The time step changes along the file :')
+        for (dt,n,first) in steptimes:
+            print('   ',n,'steps of',dt,'fs, from step',first)
+        print('    The times of the UMD file follow them, but the analyses in time (MSD, vibrations, viscosity, lifetimes) need one time step :')
+        print('    for the',istep-constantfrom+1,'steps of',TimeStep,'fs alone, parse again with -i',constantfrom)
+    return(lasttime,TimeStep,nwritten,len(steptimes))
 
 
 
@@ -276,7 +414,9 @@ def main(argv):
     for opt, arg in opts:
         if opt == '-h':
             print('VaspParser.py program to translate VASP outcar files into UMD ascii format file')
-            print("Current version takes into account the machine learning soimulations within VASP.")
+            print("Current version takes into account the machine learning simulations within VASP,")
+            print("runs without stress (ISIF = 0 : Pressure and StressTensor are then 0) and files that hold several runs")
+            print("one after the other (restarts), each with its own time step.")
             print ('VaspParser.py -f <OUTCAR_filename> -i <InitialStep> -s <SkipStep>')
             print ('   default values: -f OUTCAR -i 0 -s 1')
             sys.exit()
@@ -287,8 +427,11 @@ def main(argv):
         elif opt in ("-s", "--iSkipStep"):
             SkipStep = int(arg)
     if (os.path.isfile(OUTCARname)):
-        (CurrentTime,TimeStep) = read_outcar(OUTCARname,InitialStep,SkipStep)
-        string = 'Total simulation time ' + str(CurrentTime) + ' fs, done in ' + str(int(CurrentTime/TimeStep)) + ' steps of ' + str(TimeStep) + ' fs each.'
+        (CurrentTime,TimeStep,nwritten,ntimesteps) = read_outcar(OUTCARname,InitialStep,SkipStep)
+        if ntimesteps > 1:
+            string = 'Total simulation time ' + str(CurrentTime) + ' fs, ' + str(nwritten) + ' snapshots written.'
+        else:
+            string = 'Total simulation time ' + str(CurrentTime) + ' fs, done in ' + str(int(CurrentTime/TimeStep)) + ' steps of ' + str(TimeStep) + ' fs each.'
         print(string)
     else:
         print ('Error. The outcar files ',OUTCARname,' does not exist')
