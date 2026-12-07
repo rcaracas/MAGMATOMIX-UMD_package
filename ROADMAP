@@ -23,6 +23,8 @@ displacements of the bonds of coordination polyhedra), umd_workflow.py runs the 
 windows with a Done button.
 v3.5.1 (December 2026): VaspParser.py reads runs without stress (ISIF = 0), OUTCARs of VASP 5 (no copy of the INCAR) and files
 that hold several runs one after the other, each with its own time step.
+v3.5.2 (December 2026): AbinitParser.py reads the history file of an ABINIT run (_HIST.nc, netCDF: every algorithm of molecular
+dynamics, constant and variable cells), the route for the current versions of ABINIT.
 
 MAJOR AIMS for the v2.0:
 speciation: chemical (pair) bonds
