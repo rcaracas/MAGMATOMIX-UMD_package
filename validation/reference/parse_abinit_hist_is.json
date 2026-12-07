@@ -1,0 +1,46 @@
+{
+ "about": "ABINIT history file with -i 10 -s 3 and the electronic entropy at 3000 K (-e)",
+ "environment": {
+  "commit": "3.5.1-dirty",
+  "python": "3.14.2",
+  "numpy": "2.4.1",
+  "scipy": "1.17.0",
+  "platform": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+  "cpus": 16
+ },
+ "commands": [
+  {
+   "command": "AbinitParser.py -f abinit-td_dynamics_100steps_HIST.nc -i 10 -s 3 -e 3000",
+   "code": 0,
+   "time": 0.44
+  }
+ ],
+ "numbers": {
+  "natom": 32,
+  "snapshots": 30,
+  "last_time": 210.442908,
+  "mean_InternalEnergy": -1972.5570569666668,
+  "mean_TotalElectronicEnergy": -1987.3269366333336,
+  "mean_ElectronicEntropy": 2.8779452999999995,
+  "mean_KineticEnergyIons": 11.891933999999994,
+  "mean_EnergyWithDrift": -1975.435002133334,
+  "mean_Enthalpy": -1841.1142739333336,
+  "mean_Temperature": 3000.0,
+  "mean_Pressure": 56.497216666666674,
+  "mean_Density": 3.8460000000000027,
+  "mean_stress_xx": 58.215496666666674,
+  "mean_stress_yy": 55.900099999999995,
+  "mean_stress_zz": 55.37602999999999,
+  "mean_stress_xy": -0.9695433333333334,
+  "mean_stress_yz": -0.6984566666666666,
+  "mean_stress_zx": 0.4397766666666667,
+  "mean_volume": 372.7521215809209,
+  "msd_first_last": 0.23123990590312504,
+  "rms_velocity_last": 0.01630322475769748,
+  "rms_force_last": 3.3107623003981272,
+  "mean_xcart_last": 3.5234384375
+ },
+ "files": {
+  "abinit-td_dynamics_100steps_HIST.nc.umd.dat": "7af34916488dc88322eae9bdab5947adf19adc4b8b6751bbd43a79132ccf46be"
+ }
+}

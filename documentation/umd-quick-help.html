@@ -45,9 +45,9 @@ code { font-family:Menlo, Consolas, monospace; font-size:8.3pt; white-space:nowr
 <span class="cmd">VaspParser.py -f OUTCAR -i first_step -s every_s_steps</span>
 <span class="io"><b>out:</b> <code>OUTCAR.umd.dat</code></span></div>
 
-<div class="card"><span class="name">AbinitParser.py</span> <span class="what">&mdash; ABINIT MD output (layout of 6.4.1, constant cell) &rarr; UMD file.</span>
-<span class="cmd">AbinitParser.py -f abinit.out -i first_step -s every_s_steps</span>
-<span class="io"><b>out:</b> <code>abinit.out.umd.dat</code></span></div>
+<div class="card"><span class="name">AbinitParser.py</span> <span class="what">&mdash; ABINIT history file <code>_HIST.nc</code> (netCDF, any cell) or MD text output (layout of 6.4.1) &rarr; UMD file.</span>
+<span class="cmd">AbinitParser.py -f run_HIST.nc -i first_step -s every_s_steps [-e T_electrons -o name]</span>
+<span class="io"><b>out:</b> <code>run_HIST.nc.umd.dat</code> &nbsp; <b>-e:</b> temperature of the electrons (K), for T&thinsp;S in ElectronicEntropy</span></div>
 
 <div class="card"><span class="name">CP2KParser.py</span> <span class="what">&mdash; CP2K MD files (positions; velocities, forces, energies, stress, cell) &rarr; UMD file.</span>
 <span class="cmd">CP2KParser.py -f proj-pos-1.xyz [-v vel.xyz -r frc.xyz -e proj-1.ener -a proj-1.stress] -c cell -m H:2.0141 -i -s</span>

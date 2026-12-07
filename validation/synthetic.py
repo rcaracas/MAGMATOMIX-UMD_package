@@ -65,6 +65,11 @@
 #               from step 1030 after it had written up to 1039 (stale frames, a second header), a last frame cut in the middle of a line.
 #               castep_nvt.md.gz : Ar, Ne in an orthorhombic cell, positions wrapped, no stress, steps of 1 fs in the unit of time of another
 #               version of CASTEP (41.34137328983901 atomic units)
+#   abinit      history files of ABINIT (_HIST.nc, classic netCDF, atomic units), written here from the format, for AbinitParser.py ; the truth is every value
+#               of the UMD files. abinit_npt_HIST.nc : Mg, Si, O in mixed order in a triclinic cell that changes at every record, positions not wrapped,
+#               the velocities and the kinetic energy of the positions of a record in the next record (as ABINIT writes them), stress, electronic
+#               entropy (-e 2500). abinit_nvt_HIST.nc : Ar, Ne in an orthorhombic cell, Cartesian positions only, wrapped, the velocities in the
+#               record of their positions and none in the first one, centre of mass moving, no stress, forces or entropy ; also with -i 5 -s 3
 #   composition grids of 4x4x4 sub-cells, in reduced coordinates of a triclinic cell (composition_umd.py -n 4) : comp_ideal (Ar, Ne uniform, 10 %
 #               of the atoms drawn again at every snapshot : variance / binomial 1, correlation 0, correlation in time 0.9^t), comp_segregated (Ar in
 #               the half a < 1/2, Ne in the other : variance / binomial 2 exactly, correlation Ar-Ne -1/1.96875), comp_hole (10 Ar in each sub-cell
@@ -1129,6 +1134,143 @@ def castep(rng):#.md files of CASTEP with known content, and the values the UMD 
     write_truth('castep',truth)
 
 
+def write_cdf(name,dims,variables,nrec):#A classic netCDF file (CDF-1) of double precision variables, written from the specification of the format (not
+    #with a library, so that the reader of the package is checked on a file it did not write) : dims [(name, length ; None : the record dimension)],
+    #variables [(name, names of its dimensions, values)] ; the variables without records first, then the records, each with one record of every variable
+    import struct
+    def text(string):
+        b = string.encode()
+        return struct.pack('>i',len(b))+b+b'\0'*(-len(b) % 4)
+    index = {d:i for i,(d,_) in enumerate(dims)}
+    length = dict(dims)
+    sizes = [8*int(np.prod([length[d] for d in vdims if length[d] is not None])) for _, vdims, _ in variables]     #of one record, for the record variables
+    isrec = [len(vdims) > 0 and length[vdims[0]] is None for _, vdims, _ in variables]
+    def header(begins):
+        h = b'CDF\x01'+struct.pack('>iii',nrec,10,len(dims))
+        for d, n in dims:
+            h += text(d)+struct.pack('>i',n or 0)
+        h += struct.pack('>iiii',0,0,11,len(variables))                 #no global attribute ; the variables
+        for (vname, vdims, _), size, begin in zip(variables,sizes,begins):
+            h += text(vname)+struct.pack('>i',len(vdims))+b''.join(struct.pack('>i',index[d]) for d in vdims)+struct.pack('>iiiii',0,0,6,size,begin)
+        return h
+    position = len(header([0]*len(variables)))
+    begins = [0]*len(variables)
+    for records in (False,True):
+        for k in range(len(variables)):
+            if isrec[k] == records:
+                begins[k] = position
+                position += sizes[k]
+    with open(name,'wb') as f:
+        f.write(header(begins))
+        for (_, _, values), rec in zip(variables,isrec):
+            if not rec:
+                f.write(np.asarray(values,dtype='>f8').tobytes())
+        arrays = [np.asarray(values,dtype='>f8').reshape(nrec,-1) for (_, _, values), rec in zip(variables,isrec) if rec]
+        for r in range(nrec):
+            for a in arrays:
+                f.write(a[r].tobytes())
+
+
+def abinit(rng):#history files of ABINIT (HIST.nc, classic netCDF, atomic units) with known content, and the values the UMD files must have (abinit.truth.json)
+    HAB3_GPA = HARTREE_EV/BOHR_A**3*EVA3_GPA
+    NCFILL = 9.969209968386869e36                                       #the value of a netCDF variable never written
+    OMEGA = 0.2                                                         #radians per record
+
+    def trajectory(n,nrec,low,high,mass=None):#reduced coordinates s(k) = s0 + d k + C sin(w k) + D cos(w k) and their derivative per record ; with the
+        #masses, no motion of the centre of mass. Moves of about 0.05 A per record : some atoms cross the faces of the cell
+        s0 = rng.uniform(low,high,(n,3))
+        d, C, D = rng.normal(0.0,0.004,(n,3)), rng.normal(0.0,0.006,(n,3)), rng.normal(0.0,0.006,(n,3))
+        if mass is not None:
+            d, C, D = (x-(mass[:,None]*x).sum(axis=0)/mass.sum() for x in (d,C,D))
+        k = np.arange(nrec)[:,None,None]
+        return s0+d*k+C*np.sin(OMEGA*k)+D*np.cos(OMEGA*k), d+OMEGA*C*np.cos(OMEGA*k)-OMEGA*D*np.sin(OMEGA*k)
+
+    def write_hist(name,typat,znucl,amu,dtion,mdtime,variables):#the variables of ABINIT, in its order ; those of a record have the dimension time
+        shapes = {'xcart':('time','natom','xyz'),'xred':('time','natom','xyz'),'fcart':('time','natom','xyz'),'vel':('time','natom','xyz'),
+                  'rprimd':('time','xyz','xyz'),'vel_cell':('time','xyz','xyz'),'acell':('time','xyz'),'strten':('time','six'),'etotal':('time',),'ekin':('time',),
+                  'entropy':('time',)}
+        write_cdf(name,[('natom',len(typat)),('ntypat',len(amu)),('npsp',len(znucl)),('xyz',3),('six',6),('time',None),('two',2)],
+                  [('typat',('natom',),typat),('znucl',('npsp',),znucl),('amu',('ntypat',),amu),('dtion',(),dtion),('mdtemp',('two',),[2000.0,2000.0]),
+                   ('mdtime',('time',),mdtime)]+[(vname,shapes[vname],values) for vname, values in variables],len(mdtime))
+
+    def expected(typat,amu,cells,s,sdot,dt,first,every,shift,records,ndof,stress=None,forces=None,free=None,entropy=None,Tel=0.0,wrapped=False):
+        #the snapshots of the UMD file, in its units. cells (A), s, sdot (per record) of every record ; shift : the record of the velocities - that of the positions
+        order = np.argsort(typat,kind='stable')
+        m = np.asarray(amu)[np.asarray(typat)[order]]
+        out = []
+        absx = None
+        for k in range(first,len(s)):
+            sk = s[k][order]
+            if absx is None:
+                absx = (sk-np.floor(sk) if wrapped else sk) @ cells[k]
+            else:
+                absx = absx+(sk-s[k-1][order]) @ cells[k]
+            if (k-first) % every != 0 or k not in records:
+                continue
+            v = (sdot[k][order] if (shift != 0 or k > 0) else (s[1]-s[0])[order]) @ cells[k]/dt   #first record without velocities : forward difference
+            ke = 0.5*AMU_A2FS2*np.sum(m[:,None]*v**2)
+            F = 0.0 if free is None else free[k]
+            TS = 0.0 if entropy is None else KB*Tel*entropy[k]
+            V = abs(np.linalg.det(cells[k]))
+            st = [0.0]*6 if stress is None else stress[k].tolist()
+            P = sum(st[:3])/3.0
+            xred = sk-np.floor(sk)
+            out.append({'time':(k-first)*dt,'timestep':dt*every,'InternalEnergy':F+TS+ke,'TotalElectronicEnergy':F,'ElectronicEntropy':TS,'KineticEnergyIons':ke,
+                        'EnergyWithDrift':F+ke,'Enthalpy':F+TS+ke+P*V/EVA3_GPA,'Temperature':2.0*ke/(ndof*KB),'Pressure':P,'StressTensor':st,'cell':cells[k].tolist(),
+                        'xred':xred.tolist(),'xcart':(xred @ cells[k]).tolist(),'unwrapped':absx.tolist(),'vels':v.tolist(),
+                        'forces':(np.zeros((len(m),3)) if forces is None else forces[k][order]).tolist()})
+        return out
+
+    truth = {}
+    dt = 2.0                                                            #fs
+    dtion = dt/AUTIME_FS
+    #1. triclinic cell changing at every record, three elements in mixed order, positions not wrapped (as ABINIT), centre of mass at rest, the velocities and
+    #the kinetic energy of the positions of a record in the next record (as the isokinetic run of ABINIT), electronic entropy, stress
+    typat = np.array([2,0,2,1,2,0,2,2,1,2,0,2,1,2])
+    znucl, amu = [12.0,14.0,8.0], [24.305,28.0855,15.9994]
+    n, nrec = len(typat), 61
+    base = cell_from(9.0,10.0,11.0,80.0,95.0,105.0)
+    phase = rng.uniform(0.0,6.28,(3,3))
+    cells = np.array([base @ (np.eye(3)+0.02*np.sin(0.1*k+phase)) for k in range(nrec)])
+    m = np.array(amu)[typat]
+    s, sdot = trajectory(n,nrec,-0.5,1.5,m)
+    vels = np.einsum('kai,kij->kaj',sdot,cells)/dt                      #A/fs, of the positions of record k
+    forces = rng.normal(0.0,1.5,(nrec,n,3))
+    free = -400.0+rng.normal(0.0,0.3,nrec)
+    entropy = 10.0+rng.normal(0.0,0.5,nrec)
+    stress = np.array([30.0,31.0,29.0,0.0,0.0,0.0])+rng.normal(0.0,1.0,(nrec,6))            #xx yy zz xy yz zx, positive in compression, with the kinetic part
+    static = []
+    for k in range(nrec):
+        V = abs(np.linalg.det(cells[k]))
+        kin = AMU_A2FS2*EVA3_GPA/V*np.array([np.sum(m*vels[k][:,i]*vels[k][:,j]) for i,j in ((0,0),(1,1),(2,2),(0,1),(1,2),(2,0))])
+        g = -(stress[k]-kin)/HAB3_GPA                                   #ABINIT : positive in tension, without the kinetic part, xx yy zz yz xz xy
+        static.append([g[0],g[1],g[2],g[4],g[5],g[3]])
+    shifted = np.concatenate([np.zeros((1,n,3)),vels[:-1]])/(BOHR_A/AUTIME_FS)
+    ekin = 0.5*AMU_A2FS2*np.sum(m[None,:,None]*np.concatenate([np.zeros((1,n,3)),vels[:-1]])**2,axis=(1,2))/HARTREE_EV
+    write_hist('abinit_npt_HIST.nc',typat+1,znucl,amu,dtion,np.arange(1,nrec+1),
+               [('xcart',np.einsum('kai,kij->kaj',s,cells)/BOHR_A),('xred',s),('fcart',forces/(HARTREE_EV/BOHR_A)),('vel',shifted),('rprimd',cells/BOHR_A),
+                ('vel_cell',np.full((nrec,3,3),NCFILL)),('acell',np.linalg.norm(cells,axis=2)/BOHR_A),('strten',static),('etotal',free/HARTREE_EV),('ekin',ekin),
+                ('entropy',entropy)])
+    truth['npt'] = {'elements':['Mg','Si','O'],'types':[3,3,8],'masses':amu,
+                    'snapshots':expected(typat,amu,cells,s,sdot,dt,0,1,1,range(nrec-1),3*n-3,stress,forces,free,entropy,Tel=2500.0)}
+    #2. constant cell, Cartesian positions only, wrapped, centre of mass moving, the velocities in the record of their positions and none in the first record,
+    #no stress, forces or entropy, times instead of step numbers
+    typat = np.array([0,1,0,0,1,0,1,0,1,0])
+    znucl, amu = [18.0,10.0], [MASS['Ar'],MASS['Ne']]
+    n, nrec = len(typat), 40
+    m = np.array(amu)[typat]
+    cells = np.array([np.diag([8.0,9.0,10.0])]*nrec)
+    s, sdot = trajectory(n,nrec,0.0,1.0)
+    vels = np.einsum('kai,kij->kaj',sdot,cells)/dt
+    vels[0] = 0.0
+    write_hist('abinit_nvt_HIST.nc',typat+1,znucl,amu,dtion,np.arange(nrec)*dtion,
+               [('xcart',np.einsum('kai,kij->kaj',s-np.floor(s),cells)/BOHR_A),('vel',vels/(BOHR_A/AUTIME_FS)),('rprimd',cells/BOHR_A),
+                ('etotal',np.zeros(nrec)),('ekin',0.5*AMU_A2FS2*np.sum(m[None,:,None]*vels**2,axis=(1,2))/HARTREE_EV)])
+    truth['nvt'] = {'elements':['Ar','Ne'],'types':[6,4],'masses':amu,'snapshots':expected(typat,amu,cells,s,sdot,dt,0,1,0,range(nrec),3*n,wrapped=True)}
+    truth['nvt_is'] = dict(truth['nvt'],snapshots=expected(typat,amu,cells,s,sdot,dt,5,3,0,range(nrec),3*n,wrapped=True))    #-i 5 -s 3
+    write_truth('abinit',truth)
+
+
 def composition(rng):
     cell = cell_from(20.0,21.0,22.0,85.0,95.0,100.0)
     volume = abs(np.linalg.det(cell))
@@ -1371,7 +1513,7 @@ def msrd(rng):#SiO4 (6) and Si2O7 (3 : 6 SiO4 sharing one O each pair) turning (
 
 
 KINDS = {'idealgas':idealgas,'fcc':fcc,'water':water,'randomwalk':randomwalk,'ou':ou,'oscillators':oscillators,'stress':stress,'ti':ti,
-         'faults':faults,'rotors':rotors,'rotors2pt':rotors2pt,'composition':composition,'idealgas_gz':idealgas_gz,'alloy':alloy,'blink':blink,'exchange':exchange,'persist':persist,'bubbles':bubbles,'degassing':degassing,'interface':interface,'molecules':molecules,'twophase':twophase,'msrd':msrd,'castep':castep}
+         'faults':faults,'rotors':rotors,'rotors2pt':rotors2pt,'composition':composition,'idealgas_gz':idealgas_gz,'alloy':alloy,'blink':blink,'exchange':exchange,'persist':persist,'bubbles':bubbles,'degassing':degassing,'interface':interface,'molecules':molecules,'twophase':twophase,'msrd':msrd,'castep':castep,'abinit':abinit}
 
 if __name__ == '__main__':
     if len(sys.argv) < 2 or sys.argv[1] not in KINDS:

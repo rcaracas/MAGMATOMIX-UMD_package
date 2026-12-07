@@ -326,7 +326,9 @@ def main(argv):
         if abs(slope) > 1.0 or len(big):
             text = []
             if abs(slope) > 1.0:
-                if np.array_equal(E,np.array(series['InternalEnergy'],dtype=float)[run]):
+                #no energy of a thermostat in it : it is the InternalEnergy, or the InternalEnergy less the electronic T S = free energy + kinetic energy
+                internal = np.array(series['InternalEnergy'],dtype=float)[run]
+                if np.array_equal(E,internal) or np.abs(E-internal+np.array(series['ElectronicEntropy'],dtype=float)[run]).max() < 2.0E-6:
                     text.append('drift above 1 meV/atom/ps, but EnergyWithDrift is the total energy here : it is conserved only without a thermostat, so with one this says nothing about the time step (LAMMPS : add econserve to thermo_style)')
                 else:
                     text.append('drift above 1 meV/atom/ps : time step too long, or electronic convergence (EDIFF) too loose')

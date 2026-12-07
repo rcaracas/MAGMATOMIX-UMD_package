@@ -143,6 +143,7 @@ CP2K = ['cp2k/position.xyz','cp2k/velocity.xyz','cp2k/force.xyz','cp2k/log.out',
 CP2K_ARGS = ['-f','position.xyz','-v','velocity.xyz','-r','force.xyz','-e','log.out','-a','stress.out','-c','main_2.out']  #the cell from the MD_INI| lines of
 #the main output of a later segment of the same NVT run (steps 75266-76266 ; the trajectory files are steps 9001-10001) : 14.6 A cubic
 VASP3 = 'pyrolite.+24CO2+12H2O.T2000K.a25.structb.outcar'  #pyrolite + 24 CO2 + 12 H2O, 414 atoms, 2000 K, 25 A box : 3 runs, 118 ionic steps
+ABINIT_HIST = 'abinit-td_dynamics_100steps_HIST.nc'         #history file of ABINIT (netCDF) : 32 Al, isokinetic MD at 3000 K, 100 records of 100 atomic units
 CASES += [
     Case('parse_vasp_zns',['zns.T1000K.prod.outcar'],[('VaspParser.py',['-f','zns.T1000K.prod.outcar'])],
          [digest('zns.T1000K.prod.outcar.umd.dat')],about='VASP OUTCAR, ZnS 1000 K, on-the-fly ML (10000 steps, 57 DFT)'),
@@ -156,6 +157,11 @@ CASES += [
          [digest('abinit.exMD.output.umd.dat')],about='ABINIT 6.4.1 Langevin MD, Mg7Si8O24Fe, non-orthogonal cell'),
     Case('parse_abinit_is',['abinit.exMD.output'],[('AbinitParser.py',['-f','abinit.exMD.output','-i','10','-s','3'])],
          [digest('abinit.exMD.output.umd.dat')],about='ABINIT parser with -i 10 -s 3'),
+    Case('parse_abinit_hist',[ABINIT_HIST],[('AbinitParser.py',['-f',ABINIT_HIST])],
+         [digest(ABINIT_HIST+'.umd.dat'),stdout(0,'velocity misfit',r'the next one ([\d.]+)',1e-3),stdout(0,'degrees of freedom',r'with\s+(\d+)\s+degrees of freedom')],
+         about='ABINIT history file (HIST.nc, netCDF) : 32 Al, isokinetic MD at 3000 K, the velocities of a record in the next one'),
+    Case('parse_abinit_hist_is',[ABINIT_HIST],[('AbinitParser.py',['-f',ABINIT_HIST,'-i','10','-s','3','-e','3000'])],
+         [digest(ABINIT_HIST+'.umd.dat')],about='ABINIT history file with -i 10 -s 3 and the electronic entropy at 3000 K (-e)'),
     Case('parse_lammps_water',['lamps-test1/water.dump','lamps-test1/log.lammps'],
          [('LAMMPSParser2umd.py',['-f','water.dump','-l','log.lammps'])],
          [digest('water.dump.umd.dat')],about='LAMMPS DeePMD water + NaCl, NPT 500 K 10 GPa, no forces (ice VII)'),
@@ -340,6 +346,8 @@ CASES += [
          [workflow(1),checks(r'.*\.check\.dat'),inp(r'.*\.coordinations\.inp')],about='LAMMPS water parsed, then the workflow'),
     Case('chain_cp2k',CP2K,[('CP2KParser.py',CP2K_ARGS),('umd_workflow.py',['-f','position.xyz.umd.dat'])],
          [workflow(1),checks(r'.*\.check\.dat'),inp(r'.*\.coordinations\.inp')],about='CP2K run parsed, then the workflow'),
+    Case('chain_abinit_hist',[ABINIT_HIST],[('AbinitParser.py',['-f',ABINIT_HIST,'-e','3000']),('umd_workflow.py',['-f',ABINIT_HIST+'.umd.dat'])],
+         [workflow(1),checks(r'.*\.check\.dat'),inp(r'.*\.coordinations\.inp')],about='ABINIT history file parsed, then the workflow'),
     Case('chain_castep',['castep-CaNi/Hugoniot.tar.gz'],[('CastepParser.py',['-f','H.md']),('umd_workflow.py',['-f','H.md.umd.dat'])],
          [workflow(1),checks(r'.*\.check\.dat'),inp(r'.*\.coordinations\.inp')],about='CASTEP run parsed, then the workflow'),
 ]
@@ -586,18 +594,26 @@ def t_msrd(folder,outs):#msrd_umd.py -c Si -a O -w 120 on the synthetic SiO4 and
 
 def t_castep(folder,outs):#CastepParser.py on the synthetic .md files : every value of the UMD files against the values the .md files were written from,
     #within the rounding of the UMD file ; the numbers of values off (0), so that the result is the same on every system
-    t = truth_of(folder,'castep')
+    return parser_truth(folder,'castep',(('npt','castep_npt.md.umd.dat'),('nvt','castep_nvt.md.umd.dat'),('nvt_is','castep_is.umd.dat')),'CASTEP')
+
+
+def t_abinit(folder,outs):#AbinitParser.py on the synthetic history files (HIST.nc) : every value of the UMD files, as t_castep
+    return parser_truth(folder,'abinit',(('npt','abinit_npt_HIST.nc.umd.dat'),('nvt','abinit_nvt_HIST.nc.umd.dat'),('nvt_is','abinit_is.umd.dat')),'ABINIT')
+
+
+def parser_truth(folder,kind,files,origin):#The UMD files written by a parser from synthetic outputs of a code against the truth of synthetic.py <kind>
+    t = truth_of(folder,kind)
     ROUND = {'time':1.5e-6,'timestep':5.1e-7,'InternalEnergy':5.1e-7,'TotalElectronicEnergy':5.1e-7,'KineticEnergyIons':5.1e-7,'EnergyWithDrift':5.1e-7,
              'Enthalpy':5.1e-7,'Temperature':0.051,'Pressure':5.1e-5,'StressTensor':5.1e-5}
     out = []
-    for key, name in (('npt','castep_npt.md.umd.dat'),('nvt','castep_nvt.md.umd.dat'),('nvt_is','castep_is.umd.dat')):
+    for key, name in files:
         exact = t[key]
         head, snapshots = P.umd_snapshots(os.path.join(folder,name))
-        label = 'castep '+key+' '
+        label = kind+' '+key+' '
         out += [(label+'snapshots',len(snapshots),len(exact['snapshots']),0),(label+'elements',' '.join(head['elements']),' '.join(exact['elements']),0),
                 (label+'atoms of each element',' '.join(head['types']),' '.join(str(n) for n in exact['types']),0),
                 (label+'masses off',sum(abs(float(a)-b) > 1e-9 for a,b in zip(head['masses'],exact['masses'])),0,0),
-                (label+'origin',head['origin'][0],'CASTEP',0)]
+                (label+'origin',head['origin'][0],origin,0)]
         off = {}
         def count(what,values,expected,tolerance,period=None):
             d = np.asarray(values,dtype=float)-np.asarray(expected,dtype=float)
@@ -607,7 +623,7 @@ def t_castep(folder,outs):#CastepParser.py on the synthetic .md files : every va
         for snapshot, e in zip(snapshots,exact['snapshots']):
             for field, tolerance in ROUND.items():
                 count(field,snapshot[field][:6] if field == 'StressTensor' else snapshot[field][0],e[field],tolerance)
-            count('ElectronicEntropy',snapshot['ElectronicEntropy'][0],0.0,0.0)
+            count('ElectronicEntropy',snapshot['ElectronicEntropy'][0],e.get('ElectronicEntropy',0.0),5.1e-7 if 'ElectronicEntropy' in e else 0.0)
             count('cell',[snapshot['rprimd_'+c][:3] for c in 'abc'],e['cell'],5.1e-8)
             count('acell',snapshot['acell'][:3],np.linalg.norm(e['cell'],axis=1),1.0e-7)
             atoms = np.array(snapshot['atoms'])
@@ -947,16 +963,24 @@ def t_faults(folder,outs):
 
 def t_castep_check(folder,outs):#check_umd.py on the UMD file of the variable-cell .md file : regular times (check 1), the unwrapped positions follow the
     #wrapped ones in reduced coordinates (2), the kinetic temperature of the velocities with the masses of the header is the temperature of the file (9)
+    return parser_check(folder,'castep_npt.md.check.dat','castep npt check ')
+
+
+def t_abinit_check(folder,outs):#the same on the UMD file of the variable-cell history file of ABINIT
+    return parser_check(folder,'abinit_npt_HIST.nc.check.dat','abinit npt check ')
+
+
+def parser_check(folder,name,label):
     status = {}
     title = None
-    with open(os.path.join(folder,'castep_npt.md.check.dat')) as f:
+    with open(os.path.join(folder,name)) as f:
         for line in f:
             found = re.match(r'(\d+)\. ',line)
             if found:
                 title = found.group(1)
             elif line.strip().startswith('->') and title:
                 status[title] = line.split()[1]
-    return [('castep npt check '+k,status.get(k,'missing'),'OK',0) for k in ('1','2','9')]
+    return [(label+k,status.get(k,'missing'),'OK',0) for k in ('1','2','9')]
 
 
 import math
@@ -1040,6 +1064,12 @@ CASES += [
                           ('check_umd.py',['-f','castep_npt.md.umd.dat'])],truth=[t_castep,t_castep_check],
          about='synthetic .md files of CASTEP : a triclinic cell changing at every frame, species Fe:up, Fe:dn, H:D, isotope masses found from the kinetic '
                'energies, a continued run, a last frame cut short ; wrapped positions, no stress, compressed, -i -s : every value of the UMD files exact'),
+    Case('syn_abinit',[],[('@synthetic.py',['abinit']),('AbinitParser.py',['-f','abinit_npt_HIST.nc','-e','2500']),('AbinitParser.py',['-f','abinit_nvt_HIST.nc']),
+                          ('AbinitParser.py',['-f','abinit_nvt_HIST.nc','-i','5','-s','3','-o','abinit_is.umd.dat']),
+                          ('check_umd.py',['-f','abinit_npt_HIST.nc.umd.dat'])],truth=[t_abinit,t_abinit_check],
+         about='synthetic history files of ABINIT (HIST.nc) : a triclinic cell changing at every record, three elements in mixed order, the velocities of a '
+               'record found in the next one, stress, electronic entropy ; Cartesian wrapped positions only, velocities in their own record, no stress or '
+               'forces, -i -s : every value of the UMD files exact'),
     Case('syn_check',[],[('@synthetic.py',['faults']),('check_umd.py',['-f','faults_clean.umd.dat']),
                          ('check_umd.py',['-f','faults_bad.umd.dat'])],truth=[t_faults],
          about='synthetic random walk, clean and with a duplicated snapshot and a missed crossing : check_umd'),

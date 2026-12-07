@@ -1,0 +1,51 @@
+{
+ "about": "ABINIT history file (HIST.nc, netCDF) : 32 Al, isokinetic MD at 3000 K, the velocities of a record in the next one",
+ "environment": {
+  "commit": "3.5.1-dirty",
+  "python": "3.14.2",
+  "numpy": "2.4.1",
+  "scipy": "1.17.0",
+  "platform": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+  "cpus": 16
+ },
+ "commands": [
+  {
+   "command": "AbinitParser.py -f abinit-td_dynamics_100steps_HIST.nc",
+   "code": 0,
+   "time": 0.49
+  }
+ ],
+ "numbers": {
+  "natom": 32,
+  "snapshots": 99,
+  "last_time": 237.050632,
+  "mean_InternalEnergy": -1976.0710428484847,
+  "mean_TotalElectronicEnergy": -1987.9629772121211,
+  "mean_ElectronicEntropy": 0.0,
+  "mean_KineticEnergyIons": 11.891933999999994,
+  "mean_EnergyWithDrift": -1976.0710428484847,
+  "mean_Enthalpy": -1846.1296822222223,
+  "mean_Temperature": 3000.0,
+  "mean_Pressure": 55.851867676767704,
+  "mean_Density": 3.846000000000003,
+  "mean_stress_xx": 57.33355858585859,
+  "mean_stress_yy": 55.4049505050505,
+  "mean_stress_zz": 54.817084848484846,
+  "mean_stress_xy": -0.9866828282828287,
+  "mean_stress_yz": -0.603541414141414,
+  "mean_stress_zx": 0.4191010101010101,
+  "mean_volume": 372.75212158092063,
+  "msd_first_last": 0.0979192810875,
+  "rms_velocity_last": 0.01630263351041788,
+  "rms_force_last": 3.0560059292200537,
+  "mean_xcart_last": 3.4484720833333333,
+  "velocity misfit": [
+   0.0044,
+   0.001
+  ],
+  "degrees of freedom": 92.0
+ },
+ "files": {
+  "abinit-td_dynamics_100steps_HIST.nc.umd.dat": "5a3f4b3be14636b561b08897c1785c7c1d8f013d5318e482e90fc7a42651540f"
+ }
+}
