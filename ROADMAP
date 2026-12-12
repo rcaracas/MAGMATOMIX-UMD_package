@@ -27,6 +27,8 @@ v3.5.2 (December 2026): AbinitParser.py reads the history file of an ABINIT run 
 dynamics, constant and variable cells), the route for the current versions of ABINIT.
 v3.5.3 (December 2026): gofr_umd.py stopped by a wrong option (-i beyond the run, bins wider than the cell allows) leaves the g(r)
 file of its former run untouched.
+v3.5.4 (December 2026): every script stopped by a wrong option, after a message, keeps the outputs of its former run (one change in
+umd_processes_fast.py: a run that ends through sys.exit is no longer taken for a complete one).
 
 MAJOR AIMS for the v2.0:
 speciation: chemical (pair) bonds
