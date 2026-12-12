@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. This file holds the essentials only
 
 ## Project overview
 
-UMD (Universal Molecular Dynamics; MAGMATOMIX/UMD in titles) is a Python package for post-processing ab initio and classical molecular dynamics runs. Everything works around one ASCII format, `<base>.umd.dat`: parsers write it from the outputs of VASP, ABINIT, CP2K, CASTEP, QBox, LAMMPS; analysis scripts read it and write `<base>.<kind>.dat` next to it. Current release: 3.5.2 (2026-12-07). The package stays independent of the simulation codes (parsers read their output files, no libraries of theirs).
+UMD (Universal Molecular Dynamics; MAGMATOMIX/UMD in titles) is a Python package for post-processing ab initio and classical molecular dynamics runs. Everything works around one ASCII format, `<base>.umd.dat`: parsers write it from the outputs of VASP, ABINIT, CP2K, CASTEP, QBox, LAMMPS; analysis scripts read it and write `<base>.<kind>.dat` next to it. Current release: 3.5.3 (2026-12-12). The package stays independent of the simulation codes (parsers read their output files, no libraries of theirs).
 
 ## Building and running
 
@@ -83,7 +83,7 @@ Utilities:
 Statistics used everywhere: errors of means from the integrated autocorrelation time (`mean_error`, `statistics`); errors of D and of the viscosity from blocks; never the error of a linear regression (~200× too small).
 
 ### Validation suite (`validation/`)
-`python3 validation/run_validation.py -c <cases>` runs the cases of `cases.py` in fresh folders of `validation/runs/` with links to `data/`, and compares key numbers (`probes.py`, readers independent of `src/`) and checksums with `reference/<case>.json`. Status OK, CHANGED (last digit), FAIL, CRASH, NEW. `syn_*` cases use `synthetic.py` (files with exact known answers; they run on GitHub without `data/`); `--full` adds the largest files; `--update` rewrites the references. 66 cases.
+`python3 validation/run_validation.py -c <cases>` runs the cases of `cases.py` in fresh folders of `validation/runs/` with links to `data/`, and compares key numbers (`probes.py`, readers independent of `src/`) and checksums with `reference/<case>.json`. Status OK, CHANGED (last digit), FAIL, CRASH, NEW. `syn_*` cases use `synthetic.py` (files with exact known answers; they run on GitHub without `data/`); `--full` adds the largest files; `--update` rewrites the references. 67 cases.
 
 ## Working conventions
 
@@ -91,7 +91,7 @@ Statistics used everywhere: errors of means from the integrated autocorrelation 
 - **Tests** run in the session scratchpad, one fresh, uniquely named folder per test case, with links (`ln -s`) to the inputs of `data/`. **Never `rm -rf *` or any wildcard delete**, also not in scratch folders: delete only named files, after checking them. Most scripts write next to their input: never run them on `data/` directly.
 - **Check against the previous version**: `git show HEAD:src/<file>` into a scratch folder (compile its C libraries there), old and new on the same inputs, outputs byte-identical or every difference explained. **If the scratch folder holds symlinks to `src/`, remove the link (`test -L`, then `rm` of that one name) before writing the old file there**: `git show … > link` writes through the link into `src/`. Physics is checked on synthetic data with known answers where possible, parsers against an independent reading of the raw file.
 - **Validation**: after a change, run the cases it touches; all before a release; `--update` only when the change of results is understood and wanted (references committed with it).
-- **Rule of the outputs**: a script run again removes the outputs of its former run on the same input that it does not write again (`remove_former_outputs` at the start, `finish_outputs` at the end; kept when the script stops on an exception). Named files only, never a broader pattern: files the script does not write must survive. A file written again is overwritten in place, never deleted and created anew (the user's data are in Proton Drive, which turns delete-then-write into conflict copies). `build_umd.py` keeps its former builds.
+- **Rule of the outputs**: a script run again removes the outputs of its former run on the same input that it does not write again (`remove_former_outputs` once the options and the input are checked, `finish_outputs` at the end; kept when the script stops on an exception — a stop by `sys.exit` after `remove_former_outputs` is not one, and removes them). Named files only, never a broader pattern: files the script does not write must survive. A file written again is overwritten in place, never deleted and created anew (the user's data are in Proton Drive, which turns delete-then-write into conflict copies). `build_umd.py` keeps its former builds.
 - **Keep `RUN_OUTPUTS`/`FOLDER_OUTPUTS`/`RUN_FOLDERS` in step** when the outputs of a script change (`umd_clean.py` depends on them).
 - **Basic and advanced**: `umd_workflow.py` runs the basic analyses only. A new specialized script goes in as advanced (dashed in the flowchart, `advanced` in the README and the quick help) unless the user decides otherwise.
 - **Windows of figures**: buttons through `page_buttons` (Done on a single or last page, Previous/Next, no wrap-around); never in saved figures.
@@ -107,9 +107,9 @@ Statistics used everywhere: errors of means from the integrated autocorrelation 
 - `documentation/development-notes.md` is internal, never committed. `documentation/paper/` (LaTeX draft, describes 3.5) is **not committed** until the user says so; its corrections table lists the errors of former versions.
 - The commands for rendering the figures (headless Chrome, page sizes) are in the development notes.
 
-## Status and open items (2026-12-11)
+## Status and open items (2026-12-12)
 
 - All scripts are cleaned but `QBoxParser.py` (needs real QBox output).
 - Real files still wanted: ABINIT history files of an NPT run, of several elements, of other ionmov; a CASTEP NPT run, a non-orthogonal cell, a `.castep` output; a complete CP2K set (cell file, input, restart); a VASP 5 OUTCAR; a VASP NPT run (unwrapping); thermodynamic-integration OUTCARs at λ < 1 (is TOTEN scaled by SCALEE?).
-- Not in step with 3.5.2: the paper table, the webpage, the graphical abstract (drawn for 3.5, 60 cases).
+- Not in step with 3.5.3: the paper table, the webpage, the graphical abstract (drawn for 3.5, 60 cases).
 - Next: large systems, releases 3.6–3.10 (`ROADMAP`); a Quantum ESPRESSO parser is planned there.

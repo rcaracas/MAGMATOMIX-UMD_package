@@ -25,6 +25,8 @@ v3.5.1 (December 2026): VaspParser.py reads runs without stress (ISIF = 0), OUTC
 that hold several runs one after the other, each with its own time step.
 v3.5.2 (December 2026): AbinitParser.py reads the history file of an ABINIT run (_HIST.nc, netCDF: every algorithm of molecular
 dynamics, constant and variable cells), the route for the current versions of ABINIT.
+v3.5.3 (December 2026): gofr_umd.py stopped by a wrong option (-i beyond the run, bins wider than the cell allows) leaves the g(r)
+file of its former run untouched.
 
 MAJOR AIMS for the v2.0:
 speciation: chemical (pair) bonds
