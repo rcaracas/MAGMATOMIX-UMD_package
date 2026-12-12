@@ -1,0 +1,89 @@
+{
+ "about": "scripts stopped by their options after they have recorded their former outputs (msd, vibrations, check, umd2out ; -f all) : the outputs of the former runs are kept ; a complete run that writes one file less removes it",
+ "environment": {
+  "commit": "3.5.3-dirty",
+  "python": "3.14.2",
+  "numpy": "2.4.1",
+  "scipy": "1.17.0",
+  "platform": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+  "cpus": 16
+ },
+ "commands": [
+  {
+   "command": "@synthetic.py ou",
+   "code": 0,
+   "time": 3.01
+  },
+  {
+   "command": "msd_umd.py -f ou.umd.dat -a tensor",
+   "code": 0,
+   "time": 1.11
+  },
+  {
+   "command": "vibrations_umd.py -f ou.umd.dat",
+   "code": 0,
+   "time": 0.78
+  },
+  {
+   "command": "check_umd.py -f ou.umd.dat",
+   "code": 0,
+   "time": 1.5
+  },
+  {
+   "command": "umd2out.py -f ou.umd.dat -r xyz -s 100",
+   "code": 0,
+   "time": 0.76
+  },
+  {
+   "command": "msd_umd.py -f ou.umd.dat -a tensor -b 1000000",
+   "code": 0,
+   "time": 0.77
+  },
+  {
+   "command": "vibrations_umd.py -f ou.umd.dat -n 1000000",
+   "code": 0,
+   "time": 0.58
+  },
+  {
+   "command": "check_umd.py -f ou.umd.dat -i 1000000",
+   "code": 0,
+   "time": 0.62
+  },
+  {
+   "command": "umd2out.py -f ou.umd.dat -r xyz -i 1000000",
+   "code": 0,
+   "time": 0.74
+  },
+  {
+   "command": "msd_umd.py -f all -b 1000000",
+   "code": 0,
+   "time": 0.77
+  },
+  {
+   "command": "msd_umd.py -f ou.umd.dat",
+   "code": 0,
+   "time": 0.87
+  }
+ ],
+ "numbers": {
+  "outputs of msd_umd.py after a run stopped by its options": "kept",
+  "outputs of vibrations_umd.py after a run stopped by its options": "kept",
+  "outputs of check_umd.py after a run stopped by its options": "kept",
+  "outputs of umd2out.py after a run stopped by its options": "kept",
+  "outputs of msd_umd.py -f all after a run stopped by its options": "kept",
+  "ou.diffusion.tensor.dat after a complete run of msd_umd.py without -a tensor": "removed"
+ },
+ "files": {
+  "ou.diffusion.dat": "3ab8bc7e3a2ef02c6e3e74e6867dc5dd83e5aae6d8b5e8edeeb8a8533dd56d25",
+  "ou.vibr.err.dat": "c425996b2de589347ea3260ea82c0bde41ebd4fa2d38ee538b9ecdd67ef11acb",
+  "ou.vacf.diffusion.dat": "ae28fd60e733091a7d638f05a99d6a8c7bd867e9922fe4657c28f6921280a28e",
+  "ou.check.dat": "dc5a1e685265d757150cd7e2c7905fafd8aae452584320e4ca0584c8e6be430a",
+  "ou.msd.blocks.dat": "b1166bbea882fc17dc39ef86b5e0c9a3d4f2ad5ae4d9fc46735d4aeb11e7631f",
+  "ou.umd.dat": "5344c193dcc69d8d4004f36a47ea63e8b382fbf587dab990f5da32abc8a07975",
+  "ou.vels.scf.dat": "0a430cbe85972088afe082c26084768b986fd1be759a325eda136f2c166eabff",
+  "ou.msd.dat": "79025034539efbee7629f726352e13e75dab0c7a137134c4481119f5c13bbed1",
+  "ou.truth.json": "1a669db9143c8b5f9c38865abf9c3a708cf1c44d952088a490632c8dac4eaed4",
+  "ou.xyz": "fe9b6f2020c3c5725499f440de6321c4037a20c01cc9b5d6e4340c5fc303ae1c",
+  "ou.vibr.dat": "2c30aa23432db2199c3f98937121cd8acbce97cf4cc38b85f918cc2dcba6cfae"
+ }
+}

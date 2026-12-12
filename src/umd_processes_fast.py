@@ -610,28 +610,43 @@ def umd_outputs(folder):#The outputs of the package in folder (paths relative to
 
 _former = []        #outputs of a former run (path, modification time) and folders to remove when left empty, pending until the end of the run
 _failed = False     #an exception stopped the script
+_stopped = False    #the script ended through sys.exit after it had recorded its former outputs
+_hooked = None      #sys.exit as it was before the first call of remove_former_outputs
 
 def _note_failure(kind,value,trace):
     global _failed
     _failed = True
     sys.__excepthook__(kind,value,trace)
 
+def _note_exit(code=None):#sys.exit, once a script has recorded its former outputs : the script stops before its end (an option or a file it
+    #cannot use, after its message ; the process killed while it reads a compressed run), which is no exception : noted, as _note_failure does
+    global _stopped
+    _stopped = True
+    _hooked(code)
+
 def remove_former_outputs(paths,folders=()):#Rule of the package : the outputs of the former run of a script that its new run does not write
     #again are removed, so that none is left stale (e.g. when the new run writes fewer files) ; only these named files, never anything else.
     #They are removed at the end of the run, and only those not written again : a file written again is overwritten in place, never deleted
     #and created anew under the same name, which sync clients (Proton Drive, iCloud, OneDrive) turn into "name 2" copies and lost originals.
-    #When the run stops on an error (an exception), the former outputs are kept. folders : removed at the end when left empty.
-    if not _former:
-        import atexit
+    #When the run stops before its end, on an exception or through sys.exit (the scripts stop that way, after a message, on an option or a
+    #file they cannot use), the former outputs are kept : a script can therefore call this before its checks. A script that ends through
+    #sys.exit after a complete run must call finish_outputs() first. folders : removed at the end when left empty.
+    global _hooked
+    if _hooked is None:
+        _hooked = sys.exit
         atexit.register(finish_outputs)
         sys.excepthook = _note_failure
+        sys.exit = _note_exit
     for path in paths:
         if os.path.lexists(path) and not os.path.isdir(path):
             _former.append((path,os.lstat(path).st_mtime_ns))
     _former.extend((d,None) for d in folders)
 
-def finish_outputs(ok=True):#End of a run (at the exit, or of each file of -f all) : removes the former outputs not written again, unless it failed
-    ok = ok and not _failed
+def finish_outputs(ok=True):#End of a run (at the exit, or of each file of -f all) : removes the former outputs not written again, unless it
+    #failed (an exception) or stopped (sys.exit)
+    global _stopped
+    failed = not ok or _failed
+    ok = not failed and not _stopped
     for path, mtime in _former:
         if mtime is None:
             if ok and os.path.isdir(path) and not os.listdir(path):
@@ -640,8 +655,9 @@ def finish_outputs(ok=True):#End of a run (at the exit, or of each file of -f al
             os.remove(path)
             print('former output removed (not written by this run) : ',path)
     if not ok and any(mtime is not None and os.path.lexists(path) and os.lstat(path).st_mtime_ns == mtime for path, mtime in _former):
-        print('stopped with an error : the outputs of the former run not written again are kept')
+        print(('stopped with an error' if failed else 'stopped before its end')+' : the outputs of the former run not written again are kept')
     del _former[:]
+    _stopped = False                                                    #-f all : the next file
 
 def write_poscar(filename,title,cell,elements,counts,xred,vels=None):#VASP5 POSCAR : cell (rows a, b, c, A), the atoms grouped by element (counts[k] atoms
     #of elements[k], in this order), direct coordinates, and Cartesian velocities (A/fs) if given ; the only POSCAR writer of the package

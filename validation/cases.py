@@ -480,6 +480,20 @@ def t_gofr_kept(folder,outs):#the g(r) file of a run, after a second run stopped
     return [('idealgas.gofr.dat of the former run, after a run stopped by -i','kept' if stopped and os.path.isfile(os.path.join(folder,'idealgas.gofr.dat')) else 'lost','kept',0)]
 
 
+def t_stops(folder,outs):#the outputs of complete runs (commands 1 to 4) after runs of the same scripts stopped by their options (5 to 9), which
+    #end through sys.exit after they have recorded their former outputs ; then a complete run that writes one file less (10)
+    out = []
+    for k, (script, message, files) in enumerate((('msd_umd.py','the ballistic regime -b',('msd.dat','msd.blocks.dat','diffusion.dat')),
+                                                  ('vibrations_umd.py','too short for',('vels.scf.dat','vibr.dat','vibr.err.dat','vacf.diffusion.dat')),
+                                                  ('check_umd.py','no snapshot read',('check.dat',)),('umd2out.py','No snapshot selected',('xyz',)),
+                                                  ('msd_umd.py -f all','the ballistic regime -b',('msd.dat','msd.blocks.dat','diffusion.dat'))),5):
+        kept = message in outs[k] and 'former output removed' not in outs[k] and all(os.path.isfile(os.path.join(folder,'ou.'+f)) for f in files)
+        out.append(('outputs of '+script+' after a run stopped by its options','kept' if kept else 'lost','kept',0))
+    stale = 'former output removed' in outs[10] and not os.path.isfile(os.path.join(folder,'ou.diffusion.tensor.dat'))
+    out.append(('ou.diffusion.tensor.dat after a complete run of msd_umd.py without -a tensor','removed' if stale else 'left','removed',0))
+    return out
+
+
 def t_fcc(folder,outs):
     t = truth_of(folder,'fcc')
     out = []
@@ -994,6 +1008,13 @@ CASES += [
          about='synthetic ideal gas in a triclinic cell deformed at every snapshot : g(r) = 1, running coordination exact'),
     Case('syn_gofr_stop',[],[('@synthetic.py',['idealgas']),('gofr_umd.py',['-f','idealgas.umd.dat']),('gofr_umd.py',['-f','idealgas.umd.dat','-i','1000'])],
          truth=[t_gofr_kept,t_idealgas],about='gofr_umd.py stopped by its options (-i beyond the 400 snapshots of the run) : the g(r) file of the former run is kept'),
+    Case('syn_stops',[],[('@synthetic.py',['ou']),('msd_umd.py',['-f','ou.umd.dat','-a','tensor']),('vibrations_umd.py',['-f','ou.umd.dat']),
+                         ('check_umd.py',['-f','ou.umd.dat']),('umd2out.py',['-f','ou.umd.dat','-r','xyz','-s','100']),
+                         ('msd_umd.py',['-f','ou.umd.dat','-a','tensor','-b','1000000']),('vibrations_umd.py',['-f','ou.umd.dat','-n','1000000']),
+                         ('check_umd.py',['-f','ou.umd.dat','-i','1000000']),('umd2out.py',['-f','ou.umd.dat','-r','xyz','-i','1000000']),
+                         ('msd_umd.py',['-f','all','-b','1000000']),('msd_umd.py',['-f','ou.umd.dat'])],truth=[t_stops],
+         about='scripts stopped by their options after they have recorded their former outputs (msd, vibrations, check, umd2out ; -f all) : '
+               'the outputs of the former runs are kept ; a complete run that writes one file less removes it'),
     Case('syn_fcc',[],[('@synthetic.py',['fcc'])]+[(s,a) for cell in ('fcc_cubic','fcc_prim') for s,a in
                      (('gofr_umd.py',['-f',cell+'.umd.dat']),('analyze_gofr.py',['-f',cell+'.gofr.dat']),
                       ('bonding_umd.py',['-f',cell+'.umd.dat','-l','3.0856']),
