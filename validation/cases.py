@@ -475,6 +475,11 @@ def t_idealgas(folder,outs):
     return out
 
 
+def t_gofr_kept(folder,outs):#the g(r) file of a run, after a second run stopped by its options (command 2 : no snapshot after -i)
+    stopped = 'No snapshot after the snapshot' in outs[2] and 'former output removed' not in outs[2]
+    return [('idealgas.gofr.dat of the former run, after a run stopped by -i','kept' if stopped and os.path.isfile(os.path.join(folder,'idealgas.gofr.dat')) else 'lost','kept',0)]
+
+
 def t_fcc(folder,outs):
     t = truth_of(folder,'fcc')
     out = []
@@ -987,6 +992,8 @@ import math
 CASES += [
     Case('syn_idealgas',[],[('@synthetic.py',['idealgas']),('gofr_umd.py',['-f','idealgas.umd.dat'])],truth=[t_idealgas],
          about='synthetic ideal gas in a triclinic cell deformed at every snapshot : g(r) = 1, running coordination exact'),
+    Case('syn_gofr_stop',[],[('@synthetic.py',['idealgas']),('gofr_umd.py',['-f','idealgas.umd.dat']),('gofr_umd.py',['-f','idealgas.umd.dat','-i','1000'])],
+         truth=[t_gofr_kept,t_idealgas],about='gofr_umd.py stopped by its options (-i beyond the 400 snapshots of the run) : the g(r) file of the former run is kept'),
     Case('syn_fcc',[],[('@synthetic.py',['fcc'])]+[(s,a) for cell in ('fcc_cubic','fcc_prim') for s,a in
                      (('gofr_umd.py',['-f',cell+'.umd.dat']),('analyze_gofr.py',['-f',cell+'.gofr.dat']),
                       ('bonding_umd.py',['-f',cell+'.umd.dat','-l','3.0856']),

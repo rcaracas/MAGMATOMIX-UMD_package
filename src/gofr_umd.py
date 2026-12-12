@@ -96,7 +96,7 @@ def main(argv):
             print('         B atoms around an A atom up to the outer edge of the bin.')
             print('         With -c or -a : <base>.<central>-<adjacent>.gofr.dat, the elements written one after the other, e.g. -c Si,Mg -a O :')
             print('         <base>.SiMg-O.gofr.dat, -c O : <base>.O-all.gofr.dat ; all the pairs, in the order of the elements of the UMD file.')
-            print('         The file of a former run with the same selection is removed first ; those of other selections are kept.')
+            print('         The file of a former run with the same selection is overwritten ; those of other selections are kept.')
             sys.exit()
         elif opt in ("-f","--fumdfile"):
             umdfile = str(arg)
@@ -112,6 +112,9 @@ def main(argv):
             adjacent = arg
         elif opt in ("-k","--knCores"):
             nCores = int(arg)
+    if Nsteps < 1 or InitialStep < 0 or not discrete > 0:
+        print('-s must be at least 1, -i at least 0 and -d larger than 0')
+        sys.exit(2)
     umdfile = umdpf.umd_input(umdfile)                     #<run>.umd.dat.gz : decompressed into a temporary file, the outputs named from <run>.umd.dat
     if not os.path.isfile(umdpf.real_path(umdfile)):
         umdpf.missing_umd(umdfile)
@@ -132,7 +135,6 @@ def main(argv):
     if central != 'all' or adjacent != 'all':
         gofrname += '.'+('all' if central == 'all' else ''.join(selected['central']))+'-'+('all' if adjacent == 'all' else ''.join(selected['adjacent']))
     gofrname += '.gofr.dat'
-    umdpf.remove_former_outputs([gofrname])#the file of a former run with the same selection ; the gofr files of other selections are kept
     natom = MyCrystal.natom
     offsets, cells = umdpf.index_snapshots(umdfile,natom)#byte offset and cell of each snapshot (NPT)
     offsets, cells = offsets[InitialStep::Nsteps], cells[InitialStep::Nsteps]#the snapshots used : from InitialStep, every Nsteps
@@ -151,6 +153,12 @@ def main(argv):
     volumes = np.abs(np.linalg.det(cells))
     rmax = half_width(cells).min()
     nbins = int(rmax/discrete)
+    if nbins < 1:
+        print('The bins of -d,',discrete,'A, are wider than the largest distance computed,','%.4f' % rmax,'A (half the smallest distance between opposite faces of the cell)')
+        sys.exit(2)
+    #The file of a former run with the same selection (the gofr files of other selections are kept) : recorded here, after the checks of the
+    #options and of the file, so that a run stopped by one of them leaves it (the stops above end the script without an exception)
+    umdpf.remove_former_outputs([gofrname])
     ntypes = len(used)
     typat = np.searchsorted(used,typat_all[keep]).astype(np.int32)#types renumbered 0..ntypes-1 in the order of the UMD file
     counts_el = np.bincount(typat,minlength=ntypes)
