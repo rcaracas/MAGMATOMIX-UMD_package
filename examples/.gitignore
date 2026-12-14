@@ -1,4 +1,5 @@
-# the example runs and the outputs of the tutorial are not tracked: only this folder's README
+# the example runs and the outputs of the tutorial are not tracked: only this folder's README and the script of the figure
 *
 !README.md
+!figure_pyrolite.py
 !.gitignore

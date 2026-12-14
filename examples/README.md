@@ -36,4 +36,12 @@ Each script runs in 1–2 s on a laptop, the whole workflow (12 steps) in about 
 - `composition_umd.py` (in the workflow; `.comp.3x3x3/summary.dat`): void fraction 0.006, a bulk melt without a gas phase, so the workflow does not run `exchange_umd.py`
 - `check_umd.py`: one warning, the energy drift (22 jumps of the conserved energy: electronic steps not converged in this run)
 
+## The figure of the paper
+
+After the workflow, `figure_pyrolite.py` draws the figure of the pyrolite melt of the MAGMATOMIX/UMD paper: pair distribution functions, mean square displacements, vibrational densities of states, and viscosity. It writes `pyrolite.pdf` in the current folder. The script is short, and can serve as a model for your own figures.
+
+```bash
+python3 ../MAGMATOMIX-UMD_package/examples/figure_pyrolite.py
+```
+
 Every script prints its options with `-h`; `documentation/umd-quick-help.pdf` has one card per script.
