@@ -70,6 +70,12 @@
 #               the velocities and the kinetic energy of the positions of a record in the next record (as ABINIT writes them), stress, electronic
 #               entropy (-e 2500). abinit_nvt_HIST.nc : Ar, Ne in an orthorhombic cell, Cartesian positions only, wrapped, the velocities in the
 #               record of their positions and none in the first one, centre of mass moving, no stress, forces or entropy ; also with -i 5 -s 3
+#   vasp        OUTCAR of an NPT run, written here as VASP writes it, for VaspParser.py ; the truth is every value of the UMD files, computed from the
+#               numbers printed in the file (5 decimals for the positions, 9 for the cell) and the known images of the atoms. vasp_npt.outcar : Mg, Si, O
+#               in a triclinic cell that changes at every step, positions wrapped, atoms crossing the faces back and forth, every fifth step with the
+#               positions printed twice (on-the-fly ML), three runs one after the other : the first stopped in the middle of its positions, the second
+#               goes on from its last complete step, the third starts again from the last positions of the second. vasp_npt_is.outcar : the same file,
+#               for -i 7 -s 4
 #   composition grids of 4x4x4 sub-cells, in reduced coordinates of a triclinic cell (composition_umd.py -n 4) : comp_ideal (Ar, Ne uniform, 10 %
 #               of the atoms drawn again at every snapshot : variance / binomial 1, correlation 0, correlation in time 0.9^t), comp_segregated (Ar in
 #               the half a < 1/2, Ne in the other : variance / binomial 2 exactly, correlation Ar-Ne -1/1.96875), comp_hole (10 Ar in each sub-cell
@@ -1271,6 +1277,115 @@ def abinit(rng):#history files of ABINIT (HIST.nc, classic netCDF, atomic units)
     write_truth('abinit',truth)
 
 
+def vasp(rng):#OUTCAR of an NPT run of VASP with known content, and the values the UMD files must have (vasp.truth.json)
+    OMEGA = 0.35                                                        #radians per step
+    names, types, zval = ['Mg','Si','O'], [4,4,12], [2.0,4.0,6.0]
+    mass = [24.305,28.085,15.999]
+    typat = np.repeat(np.arange(3),types)
+    m = np.array(mass)[typat]
+    n, nstep, dt = len(typat), 60, 1.0
+    base = cell_from(9.0,10.0,11.0,80.0,95.0,105.0)
+    phase = rng.uniform(0.0,6.28,(3,3))
+    cells = np.array([np.round(base @ (np.eye(3)+0.01*np.sin(0.25*k+phase)),9) for k in range(nstep)])          #as printed
+    s0 = rng.uniform(0.0,1.0,(n,3))
+    s0[:8] = np.rint(s0[:8])+rng.normal(0.0,0.002,(8,3))                #these atoms vibrate across the faces, back and forth
+    d, C, D = rng.normal(0.0,0.003,(n,3)), rng.normal(0.0,0.008,(n,3)), rng.normal(0.0,0.008,(n,3))
+    d[:8] = 0.0
+    k = np.arange(nstep)[:,None,None]
+    path = s0+d*k+C*np.sin(OMEGA*k)+D*np.cos(OMEGA*k)                   #reduced coordinates, not wrapped
+    images = np.floor(path)
+    xcart = np.round(np.einsum('kai,kij->kaj',path-images,cells),5)     #as printed
+    s = np.einsum('kai,kij->kaj',xcart,np.linalg.inv(cells))+images     #the path that the printed positions describe
+    moves = np.einsum('kai,kij->kaj',np.diff(s,axis=0),cells[1:])       #change of the reduced coordinates in the cell of the step
+    vels = np.concatenate([np.zeros((1,n,3)),moves])/dt
+    ekin = np.round(0.5*AMU_A2FS2*np.sum(m[None,:,None]*vels**2,axis=(1,2)),6)
+    ekin[0] = ekin[1]                                                   #VASP has the velocities of the first step, the file does not
+    T = np.round(2.0*ekin/((3*n-3)*KB),2)
+    toten = np.round(-130.0+rng.normal(0.0,0.2,nstep),6)
+    free0 = np.round(toten+np.abs(rng.normal(0.05,0.01,nstep)),6)       #energy without entropy
+    etotal = np.round(toten+ekin+0.01*np.arange(nstep),6)
+    stress = np.round(np.array([250.0,260.0,240.0,0.0,0.0,0.0])+rng.normal(0.0,8.0,(nstep,6)),3)                 #kB, xx yy zz xy yz zx, with the kinetic part
+    forces = np.round(rng.normal(0.0,1.5,(nstep,n,3)),6)
+
+    def lattice(cell):
+        G = np.linalg.inv(cell).T
+        return ['      direct lattice vectors                 reciprocal lattice vectors']+[
+                '   '+'%13.9f'*3 % tuple(a)+'    '+'%13.9f'*3 % tuple(b) for a, b in zip(cell,G)]+['','  length of vectors',
+                '   '+'%13.9f'*3 % tuple(np.linalg.norm(cell,axis=1))+'    '+'%13.9f'*3 % tuple(np.linalg.norm(G,axis=1)),'']
+
+    def header(cell):
+        out = [' vasp.6.4.2 20Jul23 (build Jan 10 2024 09:27:22) complex',' executed on             LinuxGNU date 2026.12.14  10:00:00','',' INCAR:','   POTIM = 1','   ISIF = 3','']
+        out += [' POTCAR:    PAW_PBE %s 06Sep2000                   ' % name for name in names]
+        for name, a, z in zip(names,mass,zval):
+            out += ['  PAW_PBE %s 06Sep2000                   ' % name,'   VRHFIN =%s: ' % name,'   POMASS = %8.3f; ZVAL   = %8.3f    mass and valenz' % (a,z)]
+        out += [' POSCAR: synthetic','  positions in direct lattice','  velocities in cartesian coordinates','']+lattice(cell)
+        out += ['   ions per type =           '+'%4d'*3 % tuple(types),'   POTIM  = %6.4f    time-step for ionic-motion' % dt,'   SCALEE = 1.0000    scale energy and forces',
+                '   NELECT = %12.4f    total number of electrons' % sum(a*b for a, b in zip(types,zval)),'  volume of cell : %11.2f' % abs(np.linalg.det(cell))]+lattice(cell)
+        return out
+
+    def forces_on(k,ml=False):#the stress, the cell and the positions of a step, as printed by the ML force field or by the DFT calculation
+        tag = '  ML FORCE on cell =-STRESS in cart. coord. units (eV/cell)' if ml else '  FORCE on cell =-STRESS in cart. coord.  units (eV):'
+        out = [tag,'  Direction    XX          YY          ZZ          XY          YZ          ZX','  '+'-'*86,
+               '  in kB   '+'%12.5f'*6 % tuple(stress[k]-60.0),'  external pressure = %11.2f kB  Pullay stress =        0.00 kB' % (stress[k][:3].mean()-60.0),'',
+               '  Total+kin.'+'%10.3f  '*6 % tuple(stress[k])]
+        if not ml:
+            out += ['',' VOLUME and BASIS-vectors are now :',' '+'-'*77,'  energy-cutoff  :      400.00']
+        out += ['  volume of cell : %11.2f' % abs(np.linalg.det(cells[k]))]+lattice(cells[k])
+        out += ['',' POSITION                                       TOTAL-FORCE (eV/Angst)'+(' (ML)' if ml else ''),' '+'-'*83]
+        out += ['%13.5f'*3 % tuple(a)+'   '+'%14.6f'*3 % tuple(b) for a, b in zip(xcart[k],forces[k])]
+        return out+[' '+'-'*83,'    total drift:                          '+'%14.6f'*3 % tuple(forces[k].sum(axis=0)),'']
+
+    def step(k,number):
+        out = ['','--------------------------------------- Iteration %6d(   1)  ---------------------------------------' % number,'']
+        if k % 5 == 4:
+            out += forces_on(k,ml=True)
+        out += forces_on(k)
+        out += ['  FREE ENERGIE OF THE ION-ELECTRON SYSTEM (eV)','  ---------------------------------------------------','  free  energy   TOTEN  = %18.8f eV' % toten[k],'',
+                '  energy  without entropy= %16.8f  energy(sigma->0) = %16.8f' % (free0[k],free0[k]),'','  ENERGY OF THE ELECTRON-ION-THERMOSTAT SYSTEM (eV)',
+                '  ---------------------------------------------------','%% ion-electron   TOTEN  = %17.6f  see above' % toten[k],'  kinetic energy EKIN   = %17.6f' % ekin[k],
+                '  kin. lattice  EKIN_LAT= %16.6f  (temperature %7.2f K)' % (0.01,T[k]),'  nose potential ES     = %17.6f' % 0.0,'  nose kinetic   EPS    = %17.6f' % 0.0,
+                '  ---------------------------------------------------','  total energy   ETOTAL = %17.6f eV' % etotal[k],'']
+        return out
+
+    lines = header(cells[0])
+    for k in range(20):                                                 #first run : 20 steps, stopped while it wrote the positions of the next one
+        lines += step(k,k+1)
+    cut = step(20,21)
+    first = [i for i, line in enumerate(cut) if line.startswith(' POSITION')][0]
+    lines += cut[:first+9]+[cut[first+9][:30]]
+    lines += header(cells[20])                                          #second run : goes on from the last complete step
+    for k in range(20,40):
+        lines += step(k,k-19)
+    lines += header(cells[39])                                          #third run : starts again from the last positions of the second
+    for k in range(39,nstep):
+        lines += step(k,k-38)
+    for name in ('vasp_npt.outcar','vasp_npt_is.outcar'):
+        with open(name,'w') as f:
+            f.write('\n'.join(lines)+'\n')
+
+    def expected(first,every):#the snapshots of the UMD file from step first (0 = the first step) ; unwrapped positions : the first ones and the moves since
+        absx = xcart[first]+(images[first]-images[max(first-1,0)]) @ cells[first]                                  #the crossing of the move into the first snapshot counts
+        out = []
+        for k in range(first,nstep):
+            if k > first:
+                absx = absx+moves[k-1]
+            if (k-first) % every:
+                continue
+            g = stress[k]/10.0                                          #kB -> GPa
+            P = g[:3].sum()/3.0
+            E = free0[k]+ekin[k]
+            xred = s[k]-np.floor(s[k])
+            out.append({'time':(k-first)*dt if first else (k+1)*dt,'timestep':dt*every,'InternalEnergy':E,'TotalElectronicEnergy':toten[k],'ElectronicEntropy':free0[k]-toten[k],
+                        'KineticEnergyIons':ekin[k],'EnergyWithDrift':etotal[k],'Enthalpy':E+P*abs(np.linalg.det(cells[k]))/EVA3_GPA,'Temperature':T[k],'Pressure':P,
+                        'StressTensor':g.tolist(),'cell':cells[k].tolist(),'xred':xred.tolist(),'xcart':xcart[k].tolist(),'unwrapped':absx.tolist(),
+                        'vels':vels[k].tolist(),'forces':forces[k].tolist()})
+        return out
+
+    write_truth('vasp',{'npt':{'elements':names,'types':types,'masses':mass,'snapshots':expected(0,1)},
+                        'npt_is':{'elements':names,'types':types,'masses':mass,'snapshots':expected(6,4)},            #-i 7 -s 4
+                        'crossings':int(np.abs(np.diff(images,axis=0)).sum())})
+
+
 def composition(rng):
     cell = cell_from(20.0,21.0,22.0,85.0,95.0,100.0)
     volume = abs(np.linalg.det(cell))
@@ -1513,7 +1628,7 @@ def msrd(rng):#SiO4 (6) and Si2O7 (3 : 6 SiO4 sharing one O each pair) turning (
 
 
 KINDS = {'idealgas':idealgas,'fcc':fcc,'water':water,'randomwalk':randomwalk,'ou':ou,'oscillators':oscillators,'stress':stress,'ti':ti,
-         'faults':faults,'rotors':rotors,'rotors2pt':rotors2pt,'composition':composition,'idealgas_gz':idealgas_gz,'alloy':alloy,'blink':blink,'exchange':exchange,'persist':persist,'bubbles':bubbles,'degassing':degassing,'interface':interface,'molecules':molecules,'twophase':twophase,'msrd':msrd,'castep':castep,'abinit':abinit}
+         'faults':faults,'rotors':rotors,'rotors2pt':rotors2pt,'composition':composition,'idealgas_gz':idealgas_gz,'alloy':alloy,'blink':blink,'exchange':exchange,'persist':persist,'bubbles':bubbles,'degassing':degassing,'interface':interface,'molecules':molecules,'twophase':twophase,'msrd':msrd,'castep':castep,'abinit':abinit,'vasp':vasp}
 
 if __name__ == '__main__':
     if len(sys.argv) < 2 or sys.argv[1] not in KINDS:

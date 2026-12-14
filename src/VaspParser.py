@@ -8,6 +8,7 @@ import crystallography as cr
 import umd_processes_fast as umdpf
 
 AMU_A2FS2 = 103.6426966         #1 amu A^2/fs^2 in eV
+EVA3_GPA = 160.2176634          #1 eV/A^3 in GPa
 SAME = 2.0e-5                   #A : positions equal to the 5 decimals of the OUTCAR
 OFF = 4.0                       #a run continues the former one when the kinetic energy of its first move is within this factor of EKIN
 
@@ -24,11 +25,24 @@ def junction_move(MyCrystal,oldpos):#Move of the atoms from oldpos to the curren
         md2 += 0.5*AMU_A2FS2*MyCrystal.masses[MyCrystal.typat[jatom]]*d2
     return(math.sqrt(largest),md2)
 
+def follow_cell(MyCrystal,oldpos,oldcell,oldgprimd):#The cell changed since the last step (NPT) : the positions of that step, oldpos, are carried into the
+    #current cell at the same reduced coordinates, so that the move of an atom is the change of its reduced coordinates in the current cell, without the
+    #move of the box. Returns the shift of each atom (former - carried positions), which the unwrapped positions do not follow
+    shift = []
+    for jatom in range(MyCrystal.natom):
+        xcart = oldpos[jatom].xcart
+        xred = [sum(oldgprimd[ii][jj]*xcart[jj] for jj in range(3)) for ii in range(3)]
+        shift.append([sum(xred[jj]*(oldcell[jj][ii]-MyCrystal.rprimd[jj][ii]) for jj in range(3)) for ii in range(3)])
+        oldpos[jatom].xcart = [xcart[ii]-shift[jatom][ii] for ii in range(3)]
+    return(shift)
+
 def read_outcar(FileName,InitialStep,SkipStep):
     #An OUTCAR may hold several runs, one after the other (restarts written into the same file), each with its own POTIM : the time of a
     #snapshot is the sum of the time steps before it, its velocities the move from the former step over the time step of that move. The
     #first step of a run that starts again from the last positions of the former run is not written twice. Without stress in the file
-    #(ISIF = 0, the default of VASP for molecular dynamics) the Pressure and the StressTensor are 0.
+    #(ISIF = 0, the default of VASP for molecular dynamics) the Pressure, the StressTensor and the Enthalpy are 0. When the cell changes (NPT) each move
+    #of an atom is the change of its reduced coordinates in the cell of the step : neither the unwrapped positions nor the velocities hold
+    #the move of the box (as in the parsers of LAMMPS, CP2K, CASTEP and ABINIT).
     #read poscar file
     print ('Reading outcar file ',FileName,' from initial step ',InitialStep,' writing every ',SkipStep)
     switch = False
@@ -55,6 +69,8 @@ def read_outcar(FileName,InitialStep,SkipStep):
     formertime = 0.0            #POTIM of the former run
     constantfrom = 0            #first step of the last run that has another POTIM than the run before it
     lastpos = None              #positions of the last complete step
+    lastcell = None             #cell of the last complete step, and its gprimd
+    lastgprimd = None
     nostress = 0                #steps without stress
     stepstress = True           #False for a step without stress
     steptimes = []              #[time step, number of steps from -i on, first step] of each stretch of the file with one time step
@@ -277,6 +293,14 @@ def read_outcar(FileName,InitialStep,SkipStep):
                             nomove = False
                             if nrun == 0:
                                 nrun = 1
+                            if lastcell is not None and MyCrystal.rprimd != lastcell:
+                                shift = follow_cell(MyCrystal,oldpos,lastcell,lastgprimd)
+                                if istep >= InitialStep:        #from the first snapshot on
+                                    for jatom in range(MyCrystal.natom):
+                                        for ii in range(3):
+                                            phase[jatom][ii] += shift[jatom][ii]
+                            lastcell = [list(vector) for vector in MyCrystal.rprimd]
+                            lastgprimd = MyCrystal.gprimd
                             if junction:
                                 #first complete step of a run that follows another one : does it continue it ?
                                 junction = False
@@ -295,6 +319,8 @@ def read_outcar(FileName,InitialStep,SkipStep):
                                     nomove = True
                                     notes.append('WARNING. Run ' + str(nrun) + ' does not continue the former run : from step ' + str(istep) + ' to its first step (step ' + str(istep+1) + ') the atoms move by up to ' + str(round(largest,3)) + ' A, with a kinetic energy of ' + str(round(ratio,3)) + ' times EKIN. The velocities of this snapshot are set to 0 and the atoms are followed by the nearest image. Check that the runs belong together, or parse them separately.')
                             istep = istep + 1
+                            #Enthalpy = InternalEnergy + P V, 0 without stress as the Pressure (the same in every parser)
+                            MyCrystal.enthalpy = MyCrystal.internalenergy + MyCrystal.pressure*MyCrystal.makevolume()/EVA3_GPA if stepstress else 0.0
                             if not stepstress:
                                 nostress += 1
                                 stepstress = True
@@ -384,9 +410,9 @@ def read_outcar(FileName,InitialStep,SkipStep):
     elif nwritten == 0:
         print('WARNING. No snapshot written : the file has',istep,'complete ionic steps, fewer than -i',InitialStep)
     if nostress == istep and istep > 0:
-        print('No stress in the OUTCAR (ISIF = 0) : Pressure and StressTensor are 0 in every snapshot. Run VASP with ISIF = 2 to have them.')
+        print('No stress in the OUTCAR (ISIF = 0) : Pressure, StressTensor and Enthalpy are 0 in every snapshot. Run VASP with ISIF = 2 to have them.')
     elif nostress > 0:
-        print('No stress in',nostress,'of the',istep,'steps (ISIF = 0 in some runs) : Pressure and StressTensor are 0 in their snapshots.')
+        print('No stress in',nostress,'of the',istep,'steps (ISIF = 0 in some runs) : Pressure, StressTensor and Enthalpy are 0 in their snapshots.')
     if len(steptimes) > 1:
         print('WARNING. The time step changes along the file :')
         for (dt,n,first) in steptimes:
@@ -415,8 +441,9 @@ def main(argv):
         if opt == '-h':
             print('VaspParser.py program to translate VASP outcar files into UMD ascii format file')
             print("Current version takes into account the machine learning simulations within VASP,")
-            print("runs without stress (ISIF = 0 : Pressure and StressTensor are then 0) and files that hold several runs")
-            print("one after the other (restarts), each with its own time step.")
+            print("runs without stress (ISIF = 0 : Pressure, StressTensor and Enthalpy are then 0) and files that hold several runs")
+            print("one after the other (restarts), each with its own time step. With a changing cell (NPT) the atoms do not move with the box :")
+            print("each move is the change of the reduced coordinates in the cell of the step. Enthalpy = InternalEnergy + P V.")
             print ('VaspParser.py -f <OUTCAR_filename> -i <InitialStep> -s <SkipStep>')
             print ('   default values: -f OUTCAR -i 0 -s 1')
             sys.exit()

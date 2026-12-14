@@ -620,15 +620,24 @@ def t_abinit(folder,outs):#AbinitParser.py on the synthetic history files (HIST.
     return parser_truth(folder,'abinit',(('npt','abinit_npt_HIST.nc.umd.dat'),('nvt','abinit_nvt_HIST.nc.umd.dat'),('nvt_is','abinit_is.umd.dat')),'ABINIT')
 
 
+def t_vasp(folder,outs):#VaspParser.py on the synthetic OUTCAR of an NPT run : every value of the UMD files, as t_castep ; the runs found in the file ;
+    #repair_umd.py, which computes the velocities, the unwrapped and the reduced positions again from the Cartesian ones : the same values
+    return parser_truth(folder,'vasp',(('npt','vasp_npt.outcar.umd.dat'),('npt_is','vasp_npt_is.outcar.umd.dat'),
+                                       ('npt','vasp_npt.outcar.repaired.umd.dat','npt repaired')),'VASP')+[
+            ('vasp npt runs in the file',P.find(outs[1],r'The file holds (\d+) runs'),3,0),
+            ('vasp npt second run continues',P.find(outs[1],r'Run 2 continues the former run : its first step is step (\d+)'),21,0),
+            ('vasp npt third run repeats step',P.find(outs[1],r'Run 3 starts again from the positions of step (\d+)'),40,0)]
+
+
 def parser_truth(folder,kind,files,origin):#The UMD files written by a parser from synthetic outputs of a code against the truth of synthetic.py <kind>
     t = truth_of(folder,kind)
     ROUND = {'time':1.5e-6,'timestep':5.1e-7,'InternalEnergy':5.1e-7,'TotalElectronicEnergy':5.1e-7,'KineticEnergyIons':5.1e-7,'EnergyWithDrift':5.1e-7,
              'Enthalpy':5.1e-7,'Temperature':0.051,'Pressure':5.1e-5,'StressTensor':5.1e-5}
     out = []
-    for key, name in files:
+    for key, name, *title in files:                                      #the key of the truth, the file, and its name in the results if it is not the key
         exact = t[key]
         head, snapshots = P.umd_snapshots(os.path.join(folder,name))
-        label = kind+' '+key+' '
+        label = kind+' '+(title[0] if title else key)+' '
         out += [(label+'snapshots',len(snapshots),len(exact['snapshots']),0),(label+'elements',' '.join(head['elements']),' '.join(exact['elements']),0),
                 (label+'atoms of each element',' '.join(head['types']),' '.join(str(n) for n in exact['types']),0),
                 (label+'masses off',sum(abs(float(a)-b) > 1e-9 for a,b in zip(head['masses'],exact['masses'])),0,0),
@@ -989,6 +998,10 @@ def t_abinit_check(folder,outs):#the same on the UMD file of the variable-cell h
     return parser_check(folder,'abinit_npt_HIST.nc.check.dat','abinit npt check ')
 
 
+def t_vasp_check(folder,outs):#the same on the UMD file of the NPT run of VASP
+    return parser_check(folder,'vasp_npt.outcar.check.dat','vasp npt check ')
+
+
 def parser_check(folder,name,label):
     status = {}
     title = None
@@ -1098,6 +1111,11 @@ CASES += [
          about='synthetic history files of ABINIT (HIST.nc) : a triclinic cell changing at every record, three elements in mixed order, the velocities of a '
                'record found in the next one, stress, electronic entropy ; Cartesian wrapped positions only, velocities in their own record, no stress or '
                'forces, -i -s : every value of the UMD files exact'),
+    Case('syn_vasp',[],[('@synthetic.py',['vasp']),('VaspParser.py',['-f','vasp_npt.outcar']),('VaspParser.py',['-f','vasp_npt_is.outcar','-i','7','-s','4']),
+                        ('check_umd.py',['-f','vasp_npt.outcar.umd.dat']),('repair_umd.py',['-f','vasp_npt.outcar.umd.dat'])],truth=[t_vasp,t_vasp_check],
+         about='synthetic OUTCAR of an NPT run of VASP : a triclinic cell changing at every step, atoms crossing the faces back and forth, positions printed '
+               'twice (on-the-fly ML), three runs in one file (one stopped in its positions, one going on, one starting again), -i -s ; repair_umd.py on the '
+               'UMD file : every value of the UMD files exact'),
     Case('syn_check',[],[('@synthetic.py',['faults']),('check_umd.py',['-f','faults_clean.umd.dat']),
                          ('check_umd.py',['-f','faults_bad.umd.dat'])],truth=[t_faults],
          about='synthetic random walk, clean and with a duplicated snapshot and a missed crossing : check_umd'),

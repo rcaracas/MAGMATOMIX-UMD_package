@@ -1,7 +1,7 @@
 {
  "about": "VASP OUTCAR, ZnS 1000 K, on-the-fly ML (10000 steps, 57 DFT)",
  "environment": {
-  "commit": "2.14-dirty",
+  "commit": "3.5.4-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,7 +12,7 @@
   {
    "command": "VaspParser.py -f zns.T1000K.prod.outcar",
    "code": 0,
-   "time": 30.86
+   "time": 68.22
   }
  ],
  "numbers": {
@@ -24,7 +24,7 @@
   "mean_ElectronicEntropy": 3.532e-06,
   "mean_KineticEnergyIons": 27.79161608150005,
   "mean_EnergyWithDrift": -710.7369303732986,
-  "mean_Enthalpy": 0.0,
+  "mean_Enthalpy": -591.432866840398,
   "mean_Temperature": 1000.0196700000005,
   "mean_Pressure": 3.3704976199999983,
   "mean_Density": 4.1109999999998745,
@@ -41,6 +41,6 @@
   "mean_xcart_last": 8.025618533950617
  },
  "files": {
-  "zns.T1000K.prod.outcar.umd.dat": "e9dc6a8dedbb8e1b6ff62bd01d699106a5fb79974ef77006fad69a0a770bf869"
+  "zns.T1000K.prod.outcar.umd.dat": "9748021b4c678ab615569593dc49b05fc5ba804701f42f3e433ccf2cd67d6558"
  }
 }

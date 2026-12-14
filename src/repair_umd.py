@@ -30,18 +30,22 @@ def fmt(x):#the format of umd_processes_fast.print_snapshots : str(round(x,5)) o
 def repair(umdfile,outfile):
     #Velocities, unwrapped positions (abs.diff.) and reduced coordinates are recomputed from the cartesian positions xcart, as in VaspParser.py :
     #v(n) = (x(n) - x(n-1) + phase)/dt, where a jump across a cell face is an integer change of the reduced displacement ; the first snapshot gets v = 0
+    #When the cell changes (NPT), x(n-1) is first carried into the cell of snapshot n at the same reduced coordinates : the move of the box does not count
     #Everything else (energies, cells, forces, charges ...) is copied unchanged
     natom = None
     rprimd = [None,None,None]
     timestep = None
     times = []
     xold = None
+    rold = None
     phase = None
+    ncell = 0
     nsnap = 0
     nzero = 0
     ncross = 0
     nmoved = 0
     nchanged = 0
+    nother = 0
     skip = None
     fin = open(umdpf.real_path(umdfile),'r')
     fout = open(outfile,'w')
@@ -63,6 +67,8 @@ def repair(umdfile,outfile):
         data = np.array([[float(x) for x in tok[:15]] for tok in tokens])
         x = data[:,3:6]
         g = reciprocal(rprimd)
+        r = np.array(rprimd)
+        box = 0.0
         if xold is None:#first snapshot : no previous position, no phase, zero velocity
             phase = np.zeros((natom,3))
             vels = np.zeros((natom,3))
@@ -72,9 +78,14 @@ def repair(umdfile,outfile):
                 skip = dt/timestep
             if abs(dt-timestep) < 1.0E-6*timestep:#one MD step apart : the MD step, as VaspParser.py
                 dt = timestep
+            if not np.array_equal(r,rold):#the cell changed : xold carried into the current cell ; the unwrapped positions do not follow the shift
+                shift = reduced(gold,xold) @ (rold-r)
+                xold = xold-shift
+                phase = phase+shift
+                box = shift/dt#in the velocities of VaspParser.py up to v 3.5.4
+                ncell += 1
             dcart = x-xold
             addphase = -np.rint(reduced(g,dcart))
-            r = np.array(rprimd)
             addphase_cart = np.column_stack([0.0+addphase[:,0]*r[0][ii]+addphase[:,1]*r[1][ii]+addphase[:,2]*r[2][ii] for ii in range(3)])
             phase = phase+addphase_cart
             vels = (x-xold+addphase_cart)/dt
@@ -86,16 +97,18 @@ def repair(umdfile,outfile):
             nzero += 1
         elif np.abs(vels-data[:,9:12]).max() > 2.0E-5:#beyond the rounding to 5 decimals
             nchanged += 1
+            if np.abs(vels-box-data[:,9:12]).max() > 2.0E-5:#not the difference of consecutive positions, with the move of the box either
+                nother += 1
         if np.abs(absx-data[:,6:9]).max() > 1.0E-4:
             nmoved += 1
         for iatom in range(natom):
             fout.write(' '.join(fmt(v) for v in xred[iatom])+' '+' '.join(tokens[iatom][3:6])+' '+' '.join(fmt(v) for v in absx[iatom])+' '
                        +' '.join(fmt(v) for v in vels[iatom])+' '+' '.join(tokens[iatom][12:])+'\n')
-        xold = x
+        xold, rold, gold = x, r, g
         nsnap += 1
     fin.close()
     fout.close()
-    return nsnap, nzero, nchanged, ncross, nmoved, skip
+    return nsnap, nzero, nchanged, nother, ncross, nmoved, ncell, skip
 
 
 def main(argv):
@@ -111,13 +124,15 @@ def main(argv):
         sys.exit(2)
     for opt, arg in opts:
         if opt == '-h':
-            print('Program to repair a UMD file written by VaspParser.py before October 23, 2026, without its OUTCAR. Usage: ')
+            print('Program to repair a UMD file written by VaspParser.py before October 23, 2026 (NPT runs : up to v 3.5.4), without its OUTCAR. Usage: ')
             print(usage)
             print('Those versions set the velocities to zero, and missed the crossings of the cell faces, on the learning steps of on-the-fly')
             print('ML runs (the OUTCAR prints the positions twice), tested the crossings in a way valid only for orthogonal cells, wrote the')
             print('positions instead of the velocities on the first snapshot, and computed wrong reduced coordinates in non-orthogonal cells.')
             print('The cartesian positions xcart are right (they are those of the OUTCAR) : the velocities, the unwrapped positions (abs.diff.)')
             print('and the reduced coordinates are recomputed from them, exactly as the current VaspParser.py does. Everything else is copied.')
+            print('For runs with a changing cell (NPT), VaspParser.py up to v 3.5.4 left a part of the move of the box in the unwrapped positions')
+            print('(a small fake diffusion) and in the velocities : both are corrected here.')
             print('The first snapshot gets zero velocities (no previous position ; vibrations_umd.py discards it).')
             print('If the UMD file was written every s steps (-s s), the velocities can only be the mean velocities over the s steps between')
             print('snapshots : fine for the unwrapped positions (MSD), not for the VACF and the vDOS. The file has to be parsed again for them.')
@@ -141,11 +156,13 @@ def main(argv):
         sys.exit()
 
     print('Repairing ',umdfile)
-    nsnap, nzero, nchanged, ncross, nmoved, skip = repair(umdfile,outfile)
+    nsnap, nzero, nchanged, nother, ncross, nmoved, ncell, skip = repair(umdfile,outfile)
     print(nsnap,' snapshots')
     print(nzero,' snapshots had all their velocities zero ; ',nchanged,' other snapshots have changed velocities')
     print(ncross,' crossings of a cell face ; ',nmoved,' snapshots with changed unwrapped positions')
-    if nchanged > 0.1*(nsnap-nzero):
+    if ncell > 0:
+        print(ncell,' snapshots with another cell than the one before (NPT) : the unwrapped positions and the velocities are without the move of the box')
+    if nother > 0.1*(nsnap-nzero):
         print('WARNING : the velocities of most snapshots changed : they were not the differences of consecutive positions. If the file')
         print('          was written by the current VaspParser.py with -s > 1, its velocities were right and should not be replaced.')
     if skip is not None and abs(skip-1.0) > 1.0E-6:
