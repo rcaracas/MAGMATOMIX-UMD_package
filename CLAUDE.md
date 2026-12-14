@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. This file holds the essentials only
 
 ## Project overview
 
-UMD (Universal Molecular Dynamics; MAGMATOMIX/UMD in titles) is a Python package for post-processing ab initio and classical molecular dynamics runs. Everything works around one ASCII format, `<base>.umd.dat`: parsers write it from the outputs of VASP, ABINIT, CP2K, CASTEP, QBox, LAMMPS; analysis scripts read it and write `<base>.<kind>.dat` next to it. Current release: 3.5.4 (2026-12-12). The package stays independent of the simulation codes (parsers read their output files, no libraries of theirs).
+UMD (Universal Molecular Dynamics; MAGMATOMIX/UMD in titles) is a Python package for post-processing ab initio and classical molecular dynamics runs. Everything works around one ASCII format, `<base>.umd.dat`: parsers write it from the outputs of VASP, ABINIT, CP2K, CASTEP, QBox, LAMMPS; analysis scripts read it and write `<base>.<kind>.dat` next to it. Current release: 3.5.5 (2026-12-14). The package stays independent of the simulation codes (parsers read their output files, no libraries of theirs).
 
 ## Building and running
 
@@ -34,9 +34,9 @@ The header ends with `origin <code> : <sentence>`; bonding files made with `-i` 
 
 ### Conventions of the UMD fields (all parsers)
 - Units: fs, Å, Å/fs, eV, eV/Å, GPa, K. `timestep` = time between written snapshots (`-s` × the MD step).
-- `InternalEnergy` = potential + kinetic energy of the ions; `TotalElectronicEnergy` = the potential (free) energy the forces derive from (VASP TOTEN/SCALEE); `ElectronicEntropy` = T S of the electrons (0 when the code does not give it); `EnergyWithDrift` = the conserved quantity; `Enthalpy` = InternalEnergy + P V.
+- `InternalEnergy` = potential + kinetic energy of the ions; `TotalElectronicEnergy` = the potential (free) energy the forces derive from (VASP TOTEN/SCALEE); `ElectronicEntropy` = T S of the electrons (0 when the code does not give it); `EnergyWithDrift` = the conserved quantity; `Enthalpy` = InternalEnergy + P V (0 without stress; 0 in every file of `VaspParser.py` up to 3.5.4).
 - `StressTensor`: positive in compression, kinetic part included, order xx yy zz xy yz zx. Missing stress or forces are written 0 with a warning (`check_umd.py` skips its checks, `viscosity_umd.py` refuses).
-- Atoms grouped by element; `xred` wrapped into [0,1); the unwrapped positions followed at every MD step from `-i`, also the steps not written. With a changing cell: reduced moves × the cell of the frame (LAMMPS, CP2K, CASTEP, ABINIT). `VaspParser.py` still adds whole cell vectors at each crossing, which gives a small fake diffusion in NPT (not changed: no VASP NPT run to test).
+- Atoms grouped by element; `xred` wrapped into [0,1); the unwrapped positions followed at every MD step from `-i`, also the steps not written. With a changing cell: reduced moves × the cell of the frame, in the positions and in the velocities (all parsers; `VaspParser.py` and `repair_umd.py` since 3.5.5; tested on a synthetic OUTCAR and on an ice VII run of LAMMPS written as an OUTCAR).
 
 ### Parsers
 | Script | Input | To know |
@@ -83,7 +83,7 @@ Utilities:
 Statistics used everywhere: errors of means from the integrated autocorrelation time (`mean_error`, `statistics`); errors of D and of the viscosity from blocks; never the error of a linear regression (~200× too small).
 
 ### Validation suite (`validation/`)
-`python3 validation/run_validation.py -c <cases>` runs the cases of `cases.py` in fresh folders of `validation/runs/` with links to `data/`, and compares key numbers (`probes.py`, readers independent of `src/`) and checksums with `reference/<case>.json`. Status OK, CHANGED (last digit), FAIL, CRASH, NEW. `syn_*` cases use `synthetic.py` (files with exact known answers; they run on GitHub without `data/`); `--full` adds the largest files; `--update` rewrites the references. 68 cases.
+`python3 validation/run_validation.py -c <cases>` runs the cases of `cases.py` in fresh folders of `validation/runs/` with links to `data/`, and compares key numbers (`probes.py`, readers independent of `src/`) and checksums with `reference/<case>.json`. Status OK, CHANGED (last digit), FAIL, CRASH, NEW. `syn_*` cases use `synthetic.py` (files with exact known answers; they run on GitHub without `data/`); `--full` adds the largest files; `--update` rewrites the references. 69 cases.
 
 ## Working conventions
 
@@ -104,12 +104,12 @@ Statistics used everywhere: errors of means from the integrated autocorrelation 
 
 - At a release: the version in `HEADER` and in `umd_processes_fast.headerumd`; the changelog of `README` (changes not yet released go in a "Since v X (not yet released)" section); `README.md`, `WINDOWS.md`, `ROADMAP`; `documentation/website/umd-package.html`; `examples/README.md` (expected numbers of the tutorial).
 - When a script, option or output changes: the components list of `README`, the flowchart (`documentation/make_flowchart.py` → SVG, PDF and PNG by headless Chrome), `documentation/umd-quick-help.html` → PDF, the graphical abstract (`make_graphical_abstract.py`: version, codes, cases).
-- `documentation/development-notes.md` is internal, never committed. `documentation/paper/` (LaTeX draft, describes 3.5) is **not committed** until the user says so; its corrections table lists the errors of former versions.
+- `documentation/development-notes.md` is internal, never committed. `documentation/paper/` (LaTeX draft, describes 3.5.5) is **not committed** until the user says so; its corrections table lists the errors of former versions.
 - The commands for rendering the figures (headless Chrome, page sizes) are in the development notes.
 
-## Status and open items (2026-12-12)
+## Status and open items (2026-12-14)
 
 - All scripts are cleaned but `QBoxParser.py` (needs real QBox output).
-- Real files still wanted: ABINIT history files of an NPT run, of several elements, of other ionmov; a CASTEP NPT run, a non-orthogonal cell, a `.castep` output; a complete CP2K set (cell file, input, restart); a VASP 5 OUTCAR; a VASP NPT run (unwrapping); thermodynamic-integration OUTCARs at λ < 1 (is TOTEN scaled by SCALEE?).
-- Not in step with 3.5.4: the paper table, the webpage, the graphical abstract (drawn for 3.5, 60 cases).
+- Real files still wanted: ABINIT history files of an NPT run, of several elements, of other ionmov; a CASTEP NPT run, a non-orthogonal cell, a `.castep` output; a complete CP2K set (cell file, input, restart); a VASP 5 OUTCAR; a VASP NPT run (unwrapping corrected, checked on synthetic data only); thermodynamic-integration OUTCARs at λ < 1 (is TOTEN scaled by SCALEE?).
+- Not in step with 3.5.5: the webpage, the graphical abstract (drawn for 3.5, 60 cases). The paper describes 3.5.5 since 2026-12-14.
 - Next: large systems, releases 3.6–3.10 (`ROADMAP`); a Quantum ESPRESSO parser is planned there.

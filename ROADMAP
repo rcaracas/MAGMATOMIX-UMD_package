@@ -29,6 +29,8 @@ v3.5.3 (December 2026): gofr_umd.py stopped by a wrong option (-i beyond the run
 file of its former run untouched.
 v3.5.4 (December 2026): every script stopped by a wrong option, after a message, keeps the outputs of its former run (one change in
 umd_processes_fast.py: a run that ends through sys.exit is no longer taken for a complete one).
+v3.5.5 (December 2026): VaspParser.py, runs with a changing cell (NPT): the atoms no longer move with the box (a small fake diffusion in
+solids); it writes the enthalpy; repair_umd.py corrects the NPT files of the former versions without their OUTCAR.
 
 MAJOR AIMS for the v2.0:
 speciation: chemical (pair) bonds
