@@ -86,13 +86,13 @@
   "position.xyz.coordinations.inp S-S": 0.2752
  },
  "files": {
-  "position.xyz.vibr.err.dat": "8607454a4afa6c851402d1de4c9dfd7225bcc5308459930d08806494328fd1ec",
+  "position.xyz.vibr.err.dat": "07de95203c6a7f4d3433a48136f40d75e42ff8c298ce663023fc1782e1ad1686",
   "position.xyz.coordinations.inp": "152efe163ebea372caa6fe729226a829b6fdde4d2e257755aaac2d57c4c836cf",
   "umd_workflow.summary.dat": "2530de0d98a7f12263e33464b447ad3d34a9f12a1a1f5eaa1b3daea1e937dde7",
   "umd_workflow.log": "not compared",
   "position.xyz.r1.lifetimes.pdf": "not compared",
   "position.xyz.bondslives.dat": "b55956457954d252bbf189f95881cdbeb0b3e970fb779b5227548ea7dd453790",
-  "position.xyz.vdos.thermo.dat": "3f9f687e7fdf2a41e3660d1ce5fe144490fc04b434b8051434f7fe3344466d57",
+  "position.xyz.vdos.thermo.dat": "dea4003d683a62d2b3498ca50b58c339251427cd160dcfc2977a4e3ee46af3d6",
   "position.xyz.r1.step.dat": "a12fe06c5529e7b75499799c848262f8bc726ec07f53ad64d56ee7828eb04ca3",
   "position.xyz.msd.dat": "de3079154368949b68e5e7aae405ed20a4cbe06b45c762707ea04e03db16d6e5",
   "position.xyz.vacf.diffusion.dat": "208f7c4963d301f0c2c2f066b9f59bd506ad642f0635a054d5b5d251483d86f3",

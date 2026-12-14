@@ -304,8 +304,8 @@ def main(argv):
             print('-f all : every *.umd.dat file of the current folder, one after the other.')
             print('-w : Window. length of the VACF used for the spectra, in steps. Longer windows give sharper peaks but noisier spectra.')
             print('     Default is half a block (see -n), i.e. 1/8 of the trajectory for 4 blocks ; maximum is half the trajectory.')
-            print('     The width (FWHM) of the narrowest peaks is ~24000/T cm^-1, T = window in fs (see -p) : to separate two peaks Delta cm^-1')
-            print('     apart, T has to be longer than ~24000/Delta fs. Compare the peaks with the error band (-v, <base>.vibr.err.dat) :')
+            print('     The width (FWHM) of the narrowest peaks is ~33000/T cm^-1, T = window in fs (see -p) : to separate two peaks Delta cm^-1')
+            print('     apart, T has to be longer than ~33000/Delta fs. Compare the peaks with the error band (-v, <base>.vibr.err.dat) :')
             print('     a peak that does not rise above the band is noise.')
             print('-e : FitEnd. time lag, in steps, at which the diffusion coefficients are read on the running integral of the VACF')
             print('     D(t) = 1/3 int_0^t <v(0).v(t)> dt (and int_0^t <v_k(0) v_k(t)> dt along one axis). Default and maximum is half a block.')
@@ -322,8 +322,8 @@ def main(argv):
             print("     none : the VACF is cut abruptly at the end of the window T. Each peak of the spectrum then has ripples on its sides")
             print("            (side lobes up to 22% of the peak, spaced by 1/(2T)), which can look like spurious peaks, and the vDOS can be negative.")
             print("     hann : the VACF is multiplied by 1/2 (1+cos(pi t/T)), going smoothly from 1 at t=0 to 0 at T. The side lobes drop")
-            print("            to ~3% and the noisy long-time tail of the VACF gets less weight, but the peaks are ~20% wider.")
-            print("     Peak width (FWHM) : ~24000/T cm^-1 with hann, ~20000/T without, T in fs. The normalization of the vDOS is the same.")
+            print("            to ~3% and the noisy long-time tail of the VACF gets less weight, but the peaks are ~65% wider.")
+            print("     Peak width (FWHM) : ~33000/T cm^-1 with hann, ~20000/T without, T in fs. The normalization of the vDOS is the same.")
             print("     For sharper peaks, use a longer window -w rather than no taper.")
             print('-g : Sigma. width, in cm^-1, of a Gaussian smoothing of the spectra. Default is 0 (no smoothing).')
             print('-a : Axes. decomposition of the VACFs, spectra and diffusion coefficients of each element along axes. Options are:')
@@ -498,7 +498,7 @@ def main(argv):
     print('  by element : '+', '.join(el+' '+'%.1f' % integrals[itypat,0]+' / '+str(3*counts[itypat]) for itypat,el in enumerate(elements)))
 
     #Errors of the vDOS : spread of the vDOS of blocks at least one window long, scaled to the whole run
-    fwhm = (24000.0 if taper == 'hann' else 20000.0)/(window*TimeStep)
+    fwhm = (CM1 if taper == 'hann' else 20000.0)/(window*TimeStep)#the transform of the Hann taper is at half its maximum at +-1/(2T), so 1/T ; 0.60/T without taper
     gall = np.concatenate([g,g.sum(axis=0,keepdims=True)])#the elements, then their sum
     gerr, nSpec, specblock = vdos_with_errors(V,gall,window,nBlocks,typat,ntypat,U,AxesMode=="cart",TimeStep,npad,taper,weights,sigma,fwhm,VACFblocks)
     print('Resolution of the spectra (FWHM) : ','%.1f' % fwhm,' cm^-1 ; errors of the vDOS from ',nSpec,' blocks of ',specblock,' steps')

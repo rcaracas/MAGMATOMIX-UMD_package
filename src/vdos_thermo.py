@@ -11,6 +11,7 @@ import sys, getopt, os.path, re
 import numpy as np
 from scipy.optimize import brentq
 import umd_processes_fast as umdpf
+from vibrations_umd import CM1, taper_weights
 
 
 KB = 8.617333262E-05#Boltzmann constant in eV/K
@@ -108,13 +109,24 @@ def harmonic(nu,g,T):#Integrals of the vDOS g(nu) (states per cm^-1) with the fu
     return {key:integrate(nu,g,f,f0) for key,(f,f0) in weights(nu,T).items()}
 
 
-def harmonic_errors(nu,gerr,T,ncorr):#Errors of the integrals : the errors of the vDOS are taken independent on a grid of ncorr points (one FWHM)
+def noise_width(window,dt,taper,sigma):#Width (cm^-1) over which the noise of the vDOS is correlated, w(0)^2/int_-T^T w(t)^2 dt : w = taper of the VACF
+    #(window steps of dt fs) x transform of the Gaussian smoothing (sigma in cm^-1). 4/(3T) with the Hann taper, 1/(2T) without : not the FWHM of a peak
+    t = np.arange(window)*dt
+    w2 = (taper_weights(window,taper)*np.exp(-2.0*(np.pi*sigma/CM1*t)**2))**2
+    return CM1/(2.0*dt*(w2.sum()-0.5*(w2[0]+w2[-1])))
+
+
+def harmonic_errors(nu,g,gerr,T,ncorr):#Errors of the integrals of g, normalized to a fixed number of modes, from the errors gerr of the vDOS
+    #taken independent on a grid of ncorr points (the width of the noise). The normalization removes the mean <f> of each function over the modes :
+    #an error of g that only changes the number of modes does not count, and at high T, where E = 3 kB T for any vDOS, the error of E goes to 0
     dnu = nu[1]-nu[0]
+    modes = integrate(nu,g,np.ones_like(nu),1.0)
     err = {}
     for key,(f,f0) in weights(nu,T).items():
+        mean = integrate(nu,g,f,f0)/modes
         f = f.copy()
         f[0] = f0
-        err[key] = np.sqrt(((f*gerr*dnu)**2).sum(axis=-1)*ncorr)
+        err[key] = np.sqrt((((f-mean[:,None])*gerr*dnu)**2).sum(axis=-1)*ncorr)
     return err
 
 
@@ -179,7 +191,8 @@ def main(argv):
             print('-f all : every *.umd.dat file of the current folder, one after the other.')
             print('-t : temperatures in K, separated by commas, e.g. -t 300,1000,1500. Default is the temperature of the vDOS.')
             print('Output : <base>.vdos.thermo.dat : the quantities at each temperature, per atom, with their statistical errors (from the')
-            print('         error band of the vDOS) when <base>.vibr.err.dat exists.')
+            print('         error band of the vDOS, with the normalization to 3 N_El modes) when <base>.vibr.err.dat exists. At high temperature')
+            print('         the errors of E and Cv are very small, as E = 3 kB T and Cv = 3 kB there for any vDOS.')
             print('         <base>.2pt.dat : the 2PT entropies of each element and of all the atoms, per atom, at the temperature of the vDOS.')
             sys.exit()
         elif opt in ("-f","--fumdfile"):
@@ -209,8 +222,9 @@ def main(argv):
     elements, counts, masses = read_umd_header(umdfile)
     nu, g, gerr, comments = read_vdos(vibrfile,elements)
     Tvdos = None
-    fwhm = None
     taper = None
+    dt = None
+    window = None
     for comment in comments:
         found = re.search(r'taper (\w+)',comment)
         if found:
@@ -218,9 +232,13 @@ def main(argv):
         found = re.search(r'T = ([0-9.]+) K',comment)
         if found:
             Tvdos = float(found.group(1))
-        found = re.search(r'resolution \(FWHM\) ([0-9.]+) cm',comment)
+        found = re.search(r' : \d+ snapshots of (\S+) fs from snapshot ',comment)
         if found:
-            fwhm = float(found.group(1))
+            dt = float(found.group(1))
+        found = re.search(r'VACF of (\d+) steps, taper \w+, smoothing (\S+) cm',comment)
+        if found:
+            window = int(found.group(1))
+            sigma = float(found.group(2))
     if Tvdos is None:#vibr.dat has no comments : the mean temperature of the UMD file, as used by vibrations_umd.py by default
         T = [float(line.split()[1]) for line in open(umdpf.real_path(umdfile)) if line.startswith('Temperature')]
         Tvdos = np.mean(T)
@@ -251,12 +269,15 @@ def main(argv):
         print('          The harmonic S and F of these elements, and of all the atoms, are not meaningful ; dE, dF, dS, dCv, E and Cv are.')
         print('          Their entropy is given by the 2PT model at the end.')
 
+    ncorr = 1.0
+    if gerr is not None and None not in (dt,window,taper):#the errors of neighbouring frequencies are correlated
+        ncorr = max(1.0,noise_width(window,dt,taper,sigma)/dnu)
     rows = []
     for T in temperatures:
         res = harmonic(nu,g,T)
         err = None
-        if gerr is not None:#the errors of the vDOS are correlated over the resolution
-            err = harmonic_errors(nu,gerr,T,max(1.0,(fwhm if fwhm is not None else dnu)/dnu))
+        if gerr is not None:
+            err = harmonic_errors(nu,g,gerr,T,ncorr)
         quantities = ['zpe','E','F','S','Cv','dE','dF','dS','dCv']
         units = {'zpe':1000.0,'E':1000.0,'F':1000.0,'dE':1000.0,'dF':1000.0,'S':1.0,'Cv':1.0,'dS':1.0,'dCv':1.0}
         print('\nT = ','%.1f' % T,' K ; per atom : ZPE, E, F, dE, dF in meV ; S, Cv, dS, dCv in kB (x R = ','%.3f' % R,' for J/(mol K) per mole of atoms)')

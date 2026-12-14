@@ -104,7 +104,7 @@
   "pyrolite.a13.T3000K.outcar.umd.dat void_fraction_err": 0.0014
  },
  "files": {
-  "pyrolite.a13.T3000K.outcar.vdos.thermo.dat": "5a25c829597a954b11f8ddf399806272458a5f9e9b20148d4b45bbb73888c16e",
+  "pyrolite.a13.T3000K.outcar.vdos.thermo.dat": "e3aae5c4c37104fe32df7cb941da2bc55980d8593d66a1d67be3a3c722d762d8",
   "pyrolite.a13.T3000K.outcar.average_bonds.inp": "1aa5f492a97cffb5603dc5f0249943d1a1bff7a8ad5d414932ed7135a7af2f22",
   "pyrolite.a13.T3000K.outcar.maximum_bonds.inp": "4c8bbeb62c6c01fd8a43287ea9749c6557822cbd523bcc3b9cfb7b456f4cb2f6",
   "umd_workflow.summary.dat": "7cebd199b9cb9b7d60ca8464151f1a66f61c8784f89a7a0fcac5d74fd2fc3b59",
@@ -128,7 +128,7 @@
   "pyrolite.a13.T3000K.outcar.msd.dat": "527c4a127f6a96f4663bf1c4f558049be420b8b973afc74b147a61a51430bd02",
   "pyrolite.a13.T3000K.outcar.gofr.dat": "630e86f00eb203581ac48133659a50a53099e525c2671c7e2006d5b9ca0673fd",
   "pyrolite.a13.T3000K.outcar.check.dat": "bc51e84ac25aefd66ed61ad351db5ad1449b0abd0462721e3dd8ee4cecb8d64c",
-  "pyrolite.a13.T3000K.outcar.vibr.err.dat": "5c93b46ba83209144431df6d8be37804ebc9130760a70599125541c425003161",
+  "pyrolite.a13.T3000K.outcar.vibr.err.dat": "37c8bde234e8e1833021f6c72127eee8fba8f4d5671d1efc7b1dfa9e57763a98",
   "pyrolite.a13.T3000K.outcar.r1.stat.dat": "82498ffbaf646bd1ebfbd9ce5f9d23424e37682d28b3d3ac894b6713ff2d51ab",
   "pyrolite.a13.T3000K.outcar.vacf.diffusion.dat": "f32a527e83f0a9b40670fbda8c8088f06d0e2717c3585b737052000162768eda",
   "pyrolite.a13.T3000K.outcar.r1.lifetimes.pdf": "not compared",
