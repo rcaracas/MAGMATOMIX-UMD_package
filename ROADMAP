@@ -31,6 +31,8 @@ v3.5.4 (December 2026): every script stopped by a wrong option, after a message,
 umd_processes_fast.py: a run that ends through sys.exit is no longer taken for a complete one).
 v3.5.5 (December 2026): VaspParser.py, runs with a changing cell (NPT): the atoms no longer move with the box (a small fake diffusion in
 solids); it writes the enthalpy; repair_umd.py corrects the NPT files of the former versions without their OUTCAR.
+v3.5.6 (December 2026): vibrations_umd.py, the width of the peaks of the vDOS with the Hann taper; vdos_thermo.py, the errors of the
+harmonic thermodynamics (normalization of the vDOS, correlation of its noise).
 
 MAJOR AIMS for the v2.0:
 speciation: chemical (pair) bonds

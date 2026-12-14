@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. This file holds the essentials only
 
 ## Project overview
 
-UMD (Universal Molecular Dynamics; MAGMATOMIX/UMD in titles) is a Python package for post-processing ab initio and classical molecular dynamics runs. Everything works around one ASCII format, `<base>.umd.dat`: parsers write it from the outputs of VASP, ABINIT, CP2K, CASTEP, QBox, LAMMPS; analysis scripts read it and write `<base>.<kind>.dat` next to it. Current release: 3.5.5 (2026-12-14). The package stays independent of the simulation codes (parsers read their output files, no libraries of theirs).
+UMD (Universal Molecular Dynamics; MAGMATOMIX/UMD in titles) is a Python package for post-processing ab initio and classical molecular dynamics runs. Everything works around one ASCII format, `<base>.umd.dat`: parsers write it from the outputs of VASP, ABINIT, CP2K, CASTEP, QBox, LAMMPS; analysis scripts read it and write `<base>.<kind>.dat` next to it. Current release: 3.5.6 (2026-12-14). The package stays independent of the simulation codes (parsers read their output files, no libraries of theirs).
 
 ## Building and running
 
@@ -23,7 +23,7 @@ UMD (Universal Molecular Dynamics; MAGMATOMIX/UMD in titles) is a Python package
   - writing: `print_header(…,origin)`, `print_snapshots`, `write_poscar`/`read_poscar` (the only POSCAR routines), `xyz_frame`, `copyhead`;
   - compressed runs: `umd_input`, `real_path` (every open, existence check and `getsize` of a UMD file goes through it), `source_path`, `umd_files`, `release_inputs`. The temporary file goes to the system temp folder, never next to the run;
   - scripts: `headerumd` (banner with the version), `missing_umd`, `run_on_all`, `remove_former_outputs`/`finish_outputs` (rule of the outputs, below), `page_buttons` (figure windows), `RUN_OUTPUTS`/`FOLDER_OUTPUTS`/`RUN_FOLDERS`/`umd_outputs` (the list of every output of the package, used by `umd_clean.py` and the workflow).
-- Functions shared between scripts (changing one changes the others): `analyze_msd` (`calculation_diffusivities`, `ballistic_end`) ← `msd_umd`, `analyze_msd_clusters`; `msd_umd.msd_fft` ← `msd_clusters_umd`; `vibrations_umd` (`mean_error`, `vdos`, `acf_fft`, `write_columns`, the constants `KB`, `AMU_A2FS2`) ← `averages`, `rotations_umd`, `msrd_umd`, `build_umd`, `check_umd`, `umd2out`, `exchange_umd` and the ABINIT, CP2K, CASTEP, LAMMPS parsers; `averages` (`statistics`, `kinetic_included`) ← `check_umd`, `thermo_integration_umd`, `umd2out`, `composition_umd`; `vdos_thermo` (`two_phase`, `weights`, `integrate`) and `analyze_gofr.first_shell` ← `rotations_umd`; `rotations_umd` (`kabsch`, `block_error`, `clip_segments`) ← `msrd_umd`; `exchange_umd.split` ← `lifetimes`; `CP2KParser` (`element_of`, `write_snapshot`) ← `CastepParser`.
+- Functions shared between scripts (changing one changes the others): `analyze_msd` (`calculation_diffusivities`, `ballistic_end`) ← `msd_umd`, `analyze_msd_clusters`; `msd_umd.msd_fft` ← `msd_clusters_umd`; `vibrations_umd` (`mean_error`, `vdos`, `acf_fft`, `taper_weights`, `write_columns`, the constants `KB`, `AMU_A2FS2`, `CM1`) ← `averages`, `vdos_thermo`, `rotations_umd`, `msrd_umd`, `build_umd`, `check_umd`, `umd2out`, `exchange_umd` and the ABINIT, CP2K, CASTEP, LAMMPS parsers; `averages` (`statistics`, `kinetic_included`) ← `check_umd`, `thermo_integration_umd`, `umd2out`, `composition_umd`; `vdos_thermo` (`two_phase`, `weights`, `integrate`) and `analyze_gofr.first_shell` ← `rotations_umd`; `rotations_umd` (`kabsch`, `block_error`, `clip_segments`) ← `msrd_umd`; `exchange_umd.split` ← `lifetimes`; `CP2KParser` (`element_of`, `write_snapshot`) ← `CastepParser`.
 
 ### UMD file format
 Human-readable ASCII: a header, then per snapshot the fields (`timestep`, `time`, `InternalEnergy`, `Enthalpy`, `Temperature`, `Pressure`, `StressTensor`, `acell`, `rprimd`, …) and one line per atom (reduced, Cartesian, unwrapped positions, velocities, forces, charge, magnetization).
@@ -104,12 +104,12 @@ Statistics used everywhere: errors of means from the integrated autocorrelation 
 
 - At a release: the version in `HEADER` and in `umd_processes_fast.headerumd`; the changelog of `README` (changes not yet released go in a "Since v X (not yet released)" section); `README.md`, `WINDOWS.md`, `ROADMAP`; `documentation/website/umd-package.html`; `examples/README.md` (expected numbers of the tutorial).
 - When a script, option or output changes: the components list of `README`, the flowchart (`documentation/make_flowchart.py` → SVG, PDF and PNG by headless Chrome), `documentation/umd-quick-help.html` → PDF, the graphical abstract (`make_graphical_abstract.py`: version, codes, cases).
-- `documentation/development-notes.md` is internal, never committed. `documentation/paper/` (LaTeX draft, describes 3.5.5) is **not committed** until the user says so; its corrections table lists the errors of former versions.
+- `documentation/development-notes.md` is internal, never committed. `documentation/paper/` (LaTeX draft, describes 3.5.6) is **not committed** until the user says so; its corrections table lists the errors of former versions.
 - The commands for rendering the figures (headless Chrome, page sizes) are in the development notes.
 
 ## Status and open items (2026-12-14)
 
 - All scripts are cleaned but `QBoxParser.py` (needs real QBox output).
 - Real files still wanted: ABINIT history files of an NPT run, of several elements, of other ionmov; a CASTEP NPT run, a non-orthogonal cell, a `.castep` output; a complete CP2K set (cell file, input, restart); a VASP 5 OUTCAR; a VASP NPT run (unwrapping corrected, checked on synthetic data only); thermodynamic-integration OUTCARs at λ < 1 (is TOTEN scaled by SCALEE?).
-- Not in step with 3.5.5: the webpage, the graphical abstract (drawn for 3.5, 60 cases). The paper describes 3.5.5 since 2026-12-14.
+- Not in step with 3.5.6: the webpage (its text is, to be pasted into WordPress by the user), the graphical abstract (drawn for 3.5, 60 cases). The paper describes 3.5.6 since 2026-12-14.
 - Next: large systems, releases 3.6–3.10 (`ROADMAP`); a Quantum ESPRESSO parser is planned there.
