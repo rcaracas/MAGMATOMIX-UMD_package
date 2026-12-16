@@ -36,6 +36,16 @@ def follow_cell(MyCrystal,oldpos,oldcell,oldgprimd):#The cell changed since the 
         oldpos[jatom].xcart = [xcart[ii]-shift[jatom][ii] for ii in range(3)]
     return(shift)
 
+def read_line(ff,cut):#The next line of the OUTCAR, '' at its end. A job stopped while VASP wrote its OUTCAR leaves a last line without its end of
+    #line : this line is cut (appended to cut) and read as the end of the file, so that no test of the parser sees a part of a line, nor a number
+    #cut between two digits. A complete OUTCAR may also end without an end of line, on a line of blanks : that line is not cut.
+    line = ff.readline()
+    if line.endswith('\n'):
+        return(line)
+    if line.strip():
+        cut.append(line)
+    return('')
+
 def read_outcar(FileName,InitialStep,SkipStep):
     #An OUTCAR may hold several runs, one after the other (restarts written into the same file), each with its own POTIM : the time of a
     #snapshot is the sum of the time steps before it, its velocities the move from the former step over the time step of that move. The
@@ -76,9 +86,11 @@ def read_outcar(FileName,InitialStep,SkipStep):
     steptimes = []              #[time step, number of steps from -i on, first step] of each stretch of the file with one time step
     notes = []
     flagscalee = -1
+    cut = []                    #the last line of the file, when it is cut
+    stepopen = False            #True from the first line of an ionic step (its first SCF iteration, or its stress or positions) to its ETOTAL
     with open(FileName,'r') as ff:
         while True:
-            line = ff.readline()
+            line = read_line(ff,[])
             if not line: break
             line=line.strip()
             entry=line.split()
@@ -117,7 +129,7 @@ def read_outcar(FileName,InitialStep,SkipStep):
     atno = ''
     with open(FileName,'r') as ff:
         while True:
-            line = ff.readline()
+            line = read_line(ff,[])
             if not line: break
             line=line.strip()
             entry=line.split()
@@ -149,7 +161,7 @@ def read_outcar(FileName,InitialStep,SkipStep):
     umdpf.print_header(FileName,MyCrystal,'VASP : the UMD file originated from a VASP ab initio molecular dynamics simulation')
     with open(FileName,'r') as ff:
         while True:
-            line = ff.readline()
+            line = read_line(ff,cut)
             if not line: break
             line=line.strip()
             entry=line.split()
@@ -173,8 +185,11 @@ def read_outcar(FileName,InitialStep,SkipStep):
                     flagrprimd = -1
                 if (entry[0]=='direct'):
                     flagrprimd = flagrprimd + 1
+                if len(entry) > 1 and (entry[1] == 'Iteration' or entry[1] == 'Ionic'):    #an SCF iteration, or the head of an ionic step (VASP 6)
+                    stepopen = True
                 if entry[0][:5] == 'vasp.' and entry[0][5:6].isdigit():        #first line of the output of a run
                     nrun += 1
+                    stepopen = False
                     if nrun > 1:
                         #the former run may have stopped in the middle of a step, also of its positions : back to the last complete step
                         if lastpos is not None:
@@ -252,26 +267,28 @@ def read_outcar(FileName,InitialStep,SkipStep):
                         MyCrystal.toten = float(entry[4])/MyCrystal.lambda_ThermoInt if MyCrystal.lambda_ThermoInt > 0.0 else float(entry[4])
                 if (entry[0] == 'magnetization'):       #reading magnetization of individual atoms
 
-                    line = ff.readline()
-                    line = ff.readline()
-                    line = ff.readline()
+                    line = read_line(ff,cut)
+                    line = read_line(ff,cut)
+                    line = read_line(ff,cut)
                     for ii in range(MyCrystal.natom):
-                        line = ff.readline()
+                        line = read_line(ff,cut)
                         line=line.strip()
                         entry=line.split()
                         if len(entry) == 0: break               #file cut in the table
                         MyCrystal.atoms[ii].magnet = float(entry[len(entry)-1])
+                    continue                                    #entry holds a line of the table (none when the file ends in it)
 
                 if line == 'total charge':           #reading the atomi charges
-                    line = ff.readline()
-                    line = ff.readline()
-                    line = ff.readline()
+                    line = read_line(ff,cut)
+                    line = read_line(ff,cut)
+                    line = read_line(ff,cut)
                     for ii in range(MyCrystal.natom):
-                        line = ff.readline()
+                        line = read_line(ff,cut)
                         line=line.strip()
                         entry=line.split()
                         if len(entry) == 0: break               #file cut in the table
                         MyCrystal.atoms[ii].charge = float(entry[len(entry)-1])
+                    continue
                 if (entry[0] == 'kinetic'):               #reading kinetic energy of ions
                     if (len(entry) > 2):
                         if (entry[2] == 'EKIN'):
@@ -286,6 +303,7 @@ def read_outcar(FileName,InitialStep,SkipStep):
                             #ETOTAL is the last value we want to take in the umd, so we can put the switch off and increase the counter of steps
                             #Once istep >= InitialStep, we can compute the velocities, diffcoord etc. and print the umd
                             switch = False
+                            stepopen = False
                             positionsread = False
                             if StepTime == 0.0:
                                 print('Error. No time step (POTIM) found in',FileName,'before its first ionic step')
@@ -398,13 +416,22 @@ def read_outcar(FileName,InitialStep,SkipStep):
                         iatom = -1
                         positionsread = True
                 if (entry[0]=='POSITION'):
-                    line = ff.readline()
+                    line = read_line(ff,cut)
                     iatom = 0
     #what the user should know about the file
     if nrun > 1:
         print('The file holds',nrun,'runs, one after the other.')
     for note in notes:
         print(note)
+    #a job stopped while VASP wrote : the step it was writing is not complete, and is left out
+    inrun = ' (run ' + str(nrun) + ' of the file)' if nrun > 1 else ''
+    if (switch or stepopen) and cut:
+        print('The file ends in the middle of a line of ionic step ' + str(istep+1) + inrun + ' : the job stopped while VASP wrote it, and this step is left out.')
+    elif switch or stepopen:
+        print('The file ends in the middle of ionic step ' + str(istep+1) + inrun + ' : this step is left out.')
+    elif cut:
+        where = 'after ionic step ' + str(istep) + ', the last complete one' if istep > 0 else 'before its first ionic step'
+        print('The file ends in the middle of a line, ' + where + ' : the job stopped while VASP wrote it.')
     if istep == 0:
         print('WARNING. No complete ionic step found in',FileName,': the UMD file has no snapshot.')
     elif nwritten == 0:
