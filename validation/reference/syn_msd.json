@@ -1,7 +1,7 @@
 {
  "about": "synthetic random walks, isotropic and anisotropic : D, D tensor, principal values and directions",
  "environment": {
-  "commit": "2.14-dirty",
+  "commit": "3.5.6-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,7 +12,7 @@
   {
    "command": "@synthetic.py randomwalk",
    "code": 0,
-   "time": 2.64
+   "time": 2.66
   },
   {
    "command": "msd_umd.py -f randomwalk.umd.dat -a tensor",
@@ -54,7 +54,7 @@
   "randomwalk.msd.dat": "b673c406f7a3f78a2ccf05eec3a1f6893ad87cb792c51d877428463a42ff4daf",
   "randomwalk.msd.blocks.dat": "e0809a057ceb6820a832c3e253eeb990026964ebece65663262c3f7860425388",
   "randomwalk.umd.dat": "c164adb09aeb1562cda353ef8e7d65af205fd9e5ed13bed651fe44e2f1bd52f0",
-  "randomwalk.diffusion.dat": "2d8144ce0a1c189a1b1c3854e317af896e2f2f0b265b7a03cffb2b203dcb8754",
-  "randomwalk.diffusion.tensor.dat": "76d19e8b7f4a0b4f015084f8f6732be983209cee272e420b4320546192a40786"
+  "randomwalk.diffusion.dat": "cfba8e6849a9317e466b00a2afe1480d6b446fb62c2dcb1a23820121258e725c",
+  "randomwalk.diffusion.tensor.dat": "1a7891c02458a0e9fc9a3e5faeb12e39a303bb7114ab414a03da5f0fe7539530"
  }
 }

@@ -73,7 +73,7 @@ def main(folder,out):
     ax.set_ylim(bottom=0)
     style(ax,'r (Å)','g(r), cation–O','a')
 
-    # (b) mean square displacements, log-log, with the start of each fit (end of the ballistic regime)
+    # (b) mean square displacements, log-log, with the start of each fit (end of the cage regime)
     names, msd = table(p('.msd.dat'))
     start = {}
     for line in open(p('.diffusion.dat')):

@@ -1,7 +1,7 @@
 {
  "about": "the whole workflow on the synthetic Ar slab with He in the gas (no data needed : run on every system by the tests on GitHub) ; viscosity FAILED (no stress tensor in the synthetic run)",
  "environment": {
-  "commit": "3.4-dirty",
+  "commit": "3.5.6-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,12 +12,12 @@
   {
    "command": "@synthetic.py exchange",
    "code": 0,
-   "time": 4.08
+   "time": 4.06
   },
   {
    "command": "umd_workflow.py -f exchange.umd.dat",
    "code": 0,
-   "time": 17.41
+   "time": 17.97
   }
  ],
  "numbers": {
@@ -43,10 +43,10 @@
   "exchange.umd.dat E_err": 0.00014,
   "exchange.umd.dat Cv(NkB)": 1.5,
   "exchange.umd.dat Cv_err": 0.0,
-  "exchange.umd.dat D_Ar(m2/s)": 4.335852060675215e-13,
-  "exchange.umd.dat D_Ar_err": 1.024444005397469e-12,
-  "exchange.umd.dat D_He(m2/s)": 7.804651278327203e-07,
-  "exchange.umd.dat D_He_err": 5.5647476406874845e-08,
+  "exchange.umd.dat D_Ar(m2/s)": -1.3363737587186487e-13,
+  "exchange.umd.dat D_Ar_err": 4.112324050732713e-12,
+  "exchange.umd.dat D_He(m2/s)": -2.1113835843237307e-08,
+  "exchange.umd.dat D_He_err": 2.3768335454066824e-08,
   "exchange.umd.dat S_2PT(kB/atom)": 0.39081750485233685,
   "exchange.umd.dat dE_quantum(meV/atom)": 1311.397342562229,
   "exchange.umd.dat dS_quantum(kB/atom)": 3.943369482525132,
@@ -67,8 +67,8 @@
   "exchange.vibr.dat": "57260e02b0e765d528800e507a5363a4821fb4aecf67c7bde85c614c09e12630",
   "exchange.vacf.diffusion.dat": "f714dab21ef2f351115f6b4d90abcdd60791e58e83479c9ead19f75d9417c863",
   "exchange.bonding.dat": "080a712aa308a091c3589885bea3a04332cee8174dcba18f2d74724e096dc843",
-  "exchange.diffusion.dat": "ede87f52cdaa2f90ffa4c59b86718f6805a4bfb9b0e76fa10c7a00bfe153ca36",
-  "umd_workflow.summary.dat": "43fea9bbedd30559ee9db335dd493a1646a5a05edccfd02fd087b877143928e7",
+  "exchange.diffusion.dat": "8ad45c4d8322ae623cfd2255b49394ef1bec274e82ea8f693bfb3b950cdd35d9",
+  "umd_workflow.summary.dat": "4bebfdf6fc83a842da80a658b1e3843194ba714b254af43358f706927cbf2b4a",
   "umd_workflow.log": "not compared",
   "exchange.coordinations.inp": "6a635c2613f0cea31325a93fb199269ada8ca3e80c7adbb58a3400b67374f15a",
   "exchange.vibr.err.dat": "a53c16a8eef506f75abb2c2d8ffc5aa8bc3e55ffb701e382f327e2514839d179",
@@ -76,7 +76,7 @@
   "exchange.msd.dat": "ac87cfca621e3dbae4ccb49fcd968d753a613e6357593c63dab26975b3e8c54d",
   "exchange.check.dat": "d439ead47631233679409c6d737faf1f3198271ea848c3ed40ca064840dba51d",
   "exchange.umd.dat": "1bf85b42990207024e428af8f965ca37385fd5d303856a001ed7207744f8d9ef",
-  "exchange.msd.blocks.dat": "0c3175a3e26494a269d49f33ec473553ec3239c106f1575b86033a9d31298c9b",
+  "exchange.msd.blocks.dat": "8b085ed510151e9b14ca9176bf2be420f5509c0c45d3e79959004a1054656856",
   "fullthermo.dat": "ad6afe740585db0f4c3859e2cdffa3e5da0af578f723f4a007b11458b9f2aae9",
   "exchange.2pt.dat": "02d2236ecb09cd883bd7606fa596a0d766d5a6f869c2e5fa0def6729230529dd",
   "gofrs_summary.txt": "a4205ce9f47b37d94d042d26f2ad444c02d061bf26d3ae64d0411feac9847fce",

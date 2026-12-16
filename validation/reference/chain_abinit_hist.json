@@ -1,7 +1,7 @@
 {
  "about": "ABINIT history file parsed, then the workflow",
  "environment": {
-  "commit": "3.5.1-dirty",
+  "commit": "3.5.6-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,12 +12,12 @@
   {
    "command": "AbinitParser.py -f abinit-td_dynamics_100steps_HIST.nc -e 3000",
    "code": 0,
-   "time": 0.49
+   "time": 0.52
   },
   {
    "command": "umd_workflow.py -f abinit-td_dynamics_100steps_HIST.nc.umd.dat",
    "code": 0,
-   "time": 4.7
+   "time": 4.94
   }
  ],
  "numbers": {
@@ -41,8 +41,8 @@
   "abinit-td_dynamics_100steps_HIST.nc.umd.dat E_err": ">4.8e-02",
   "abinit-td_dynamics_100steps_HIST.nc.umd.dat Cv(NkB)": 13.251,
   "abinit-td_dynamics_100steps_HIST.nc.umd.dat Cv_err": ">2.5e+00",
-  "abinit-td_dynamics_100steps_HIST.nc.umd.dat D_Al(m2/s)": 5.925206997451425e-09,
-  "abinit-td_dynamics_100steps_HIST.nc.umd.dat D_Al_err": 6.720074453835006e-11,
+  "abinit-td_dynamics_100steps_HIST.nc.umd.dat D_Al(m2/s)": 1.4728224473612771e-09,
+  "abinit-td_dynamics_100steps_HIST.nc.umd.dat D_Al_err": 5.583568440443673e-10,
   "abinit-td_dynamics_100steps_HIST.nc.umd.dat eta(Pa.s)": 0.0003712683535476891,
   "abinit-td_dynamics_100steps_HIST.nc.umd.dat eta_err": 6.883150976272009e-05,
   "abinit-td_dynamics_100steps_HIST.nc.umd.dat S_2PT(kB/atom)": 9.590473077759693,
@@ -67,7 +67,7 @@
  },
  "files": {
   "abinit-td_dynamics_100steps_HIST.nc.coordinations.inp": "8e4d5ab0d6319101c8e2f1a950875b3c45c0148f04395867671e34b9b67ce799",
-  "umd_workflow.summary.dat": "ee26966452f6bdf7d051e4232342793e8e156beeab5de281f6628b9bd1105176",
+  "umd_workflow.summary.dat": "ff2b4381458005314602f497a2fff71340424ed5bee04992216a37dc04eaac4c",
   "umd_workflow.log": "not compared",
   "abinit-td_dynamics_100steps_HIST.nc.vdos.thermo.dat": "7ae894a9bb64df80e2a27053c9a43e896ada90a03a5cd759b6662159a65bcfa0",
   "abinit-td_dynamics_100steps_HIST.nc.check.dat": "e19c48b097f3d0c36e865f94c10cfabc9b76d293e100b9346fac4f23f027b48d",
@@ -75,10 +75,10 @@
   "abinit-td_dynamics_100steps_HIST.nc.stress.scf.dat": "5f8bc91d8bf676ea34c3af54be9507790130e398160bcd8ec446a918455c1e8f",
   "abinit-td_dynamics_100steps_HIST.nc.visc.dat": "58b9637af60c581ffaa6af7e7a3fb6117cb136eb2bec47a01e4772da8a68c1f1",
   "abinit-td_dynamics_100steps_HIST.nc.vibr.err.dat": "7f9246f3810b841b120d6fd15a81d56442941f55fba4d953b61b4d3e995f5481",
-  "abinit-td_dynamics_100steps_HIST.nc.msd.blocks.dat": "0516bbf7804639e2844370b614dda39fea352c1b15a6bcf81b389b9945a51393",
+  "abinit-td_dynamics_100steps_HIST.nc.msd.blocks.dat": "4da368cde45fcc61a9b48087b42eaa89a91bfefbe1758aa7581751d03c87c0b2",
   "abinit-td_dynamics_100steps_HIST.nc.2pt.dat": "761e75635288a44954803c0c3a9c65ea765c0eb5b5432b910ef2638b18043cdb",
   "fullthermo.dat": "43c124242eaf526a094c61a3f36b823d46ff6a7244ac5432a06477b061e666d2",
-  "abinit-td_dynamics_100steps_HIST.nc.diffusion.dat": "4b583cc023d981322bdbb77106fd9b4bb7ea853e58ba77a4c2f3829ba738d75f",
+  "abinit-td_dynamics_100steps_HIST.nc.diffusion.dat": "70bb79d5a04954e638eb26f22b2e57dc21dc4b1b6d4dc69549ade9c5d8a082ba",
   "gofrs_summary.txt": "a63bde7bf030a26e004734dd7b09fedd0db8dc34830695a4aac3517987b7e3fd",
   "abinit-td_dynamics_100steps_HIST.nc.umd.dat": "a87d43c0e04776c4e2714b075012d7ce9eb2309140ad68d0adcf45f1df1573be",
   "abinit-td_dynamics_100steps_HIST.nc.gofr.dat": "bd8350df1b43294126c0ba40e17bb62333e050af5f09168a1e881392974110ff",

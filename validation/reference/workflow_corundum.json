@@ -1,7 +1,7 @@
 {
  "about": "umd_workflow.py, hexagonal corundum + 1 He",
  "environment": {
-  "commit": "3.4-dirty",
+  "commit": "3.5.6-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,7 +12,7 @@
   {
    "command": "umd_workflow.py -f al2o3.new.umd.dat",
    "code": 0,
-   "time": 29.07
+   "time": 29.79
   }
  ],
  "numbers": {
@@ -39,12 +39,12 @@
   "al2o3.new.umd.dat E_err": 0.00078,
   "al2o3.new.umd.dat Cv(NkB)": 3.849,
   "al2o3.new.umd.dat Cv_err": 0.72,
-  "al2o3.new.umd.dat D_Al(m2/s)": -1.2267369829963906e-11,
-  "al2o3.new.umd.dat D_Al_err": 1.5394714148492415e-12,
-  "al2o3.new.umd.dat D_O(m2/s)": -7.912569937523367e-12,
-  "al2o3.new.umd.dat D_O_err": 1.380994895348331e-12,
-  "al2o3.new.umd.dat D_He(m2/s)": -1.7668194975924964e-11,
-  "al2o3.new.umd.dat D_He_err": 6.593203938456798e-12,
+  "al2o3.new.umd.dat D_Al(m2/s)": 4.730285428989902e-13,
+  "al2o3.new.umd.dat D_Al_err": 1.8571718403662258e-12,
+  "al2o3.new.umd.dat D_O(m2/s)": 7.073013075523596e-13,
+  "al2o3.new.umd.dat D_O_err": 1.1207909199582147e-12,
+  "al2o3.new.umd.dat D_He(m2/s)": 3.163392233035085e-12,
+  "al2o3.new.umd.dat D_He_err": 3.063947349088309e-12,
   "al2o3.new.umd.dat eta(Pa.s)": 0.00030604890194137316,
   "al2o3.new.umd.dat eta_err": 5.058942256972186e-05,
   "al2o3.new.umd.dat S_2PT(kB/atom)": 5.5536494789371735,
@@ -132,11 +132,11 @@
  "files": {
   "al2o3.new.msd.dat": "e4a3316aac4db768b9e229f928500fe705a41795d8a437d592880d39ccdea7d2",
   "al2o3.new.vacf.diffusion.dat": "18cc8c1a0472e0652a3426e6283301b08ab99882e97ab31b3fcdfb4ab9872527",
-  "al2o3.new.msd.blocks.dat": "b6211c1481001ac1f387b59ebb8ebff0667459c56112e55a78e42c8e837d8e74",
+  "al2o3.new.msd.blocks.dat": "01f7f6272809123754ed2b50b5457836cb6da8eef7d4ecf8f9ec857d3c083cab",
   "al2o3.new.stress.scf.dat": "eaf4cc31a00a5a6d39e90d229de07adcf02afbdb233f9a85ceba0d591f1829e0",
   "al2o3.new.angles.dat": "6f2fda139f54a88b676f3ad65c2d0b47ec58473ac23b27c1dbb91723b5bf2529",
   "al2o3.new.r1.stat.dat": "40d50498e367fb2de0fff801589f06be414885f61b87011b49935eeab607c42e",
-  "umd_workflow.summary.dat": "f71ac80e2cb3cc44c18881c7be419915d0f2085ead487f4acf63c5ff2aebb84c",
+  "umd_workflow.summary.dat": "b5659e1dd9acfb1484062939216d1e9b784c81daf9daf3e3ac229f321fc78deb",
   "al2o3.new.gofr.dat": "0580633228fcbe27d78c116ba556151929180468846129718c091cfceb5a47fb",
   "al2o3.new.coordinations.inp": "96ae01c9d111cf1c6445f83d582baf5b361ba2377f52a4a3b03efc9d3ec9ff3a",
   "umd_workflow.log": "not compared",
@@ -156,7 +156,7 @@
   "al2o3.new.check.dat": "444c0cd4fdaa5474e91c8dd635a9b9d40582b28ea84376b55329a29fcb977a9e",
   "al2o3.new.bondslives.dat": "4e3194eada5c363dd0fb77f257acea27628822128b6b58262ece28649fc99307",
   "al2o3.new.r1.popul.dat": "d3c75d216d2c1e0d6e5250572b8ab185f536dd8c018f38f172cb7a3bc99e405c",
-  "al2o3.new.diffusion.dat": "c9386c3a7c5f17a66136012051bd869216eceb49df54f7a2574dc342a22c3274",
+  "al2o3.new.diffusion.dat": "18fe939987ab2d4ff64d2b1f94e42865100872d41f516f5b3abc70147f5ecaf1",
   "al2o3.new.vels.scf.dat": "9bb7b6f5fbfbfac029170e47c33ad815dc24fbb94333ded820ce2837e17fe8b4",
   "al2o3.new.comp.2x2x5/time.dat": "b52ad592492dc722fc780e67ed04c6cd5fd52b184e10532500bfc5a6d9f1dcc2",
   "al2o3.new.comp.2x2x5/density.dat": "6f542ece1c78b69642d4a77e6647001a7dc830fb2b71233744498630674f26c1",

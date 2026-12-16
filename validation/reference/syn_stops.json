@@ -1,7 +1,7 @@
 {
  "about": "scripts stopped by their options after they have recorded their former outputs (msd, vibrations, check, umd2out ; -f all) : the outputs of the former runs are kept ; a complete run that writes one file less removes it",
  "environment": {
-  "commit": "3.5.3-dirty",
+  "commit": "3.5.6-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,12 +12,12 @@
   {
    "command": "@synthetic.py ou",
    "code": 0,
-   "time": 3.01
+   "time": 2.97
   },
   {
    "command": "msd_umd.py -f ou.umd.dat -a tensor",
    "code": 0,
-   "time": 1.11
+   "time": 1.12
   },
   {
    "command": "vibrations_umd.py -f ou.umd.dat",
@@ -27,7 +27,7 @@
   {
    "command": "check_umd.py -f ou.umd.dat",
    "code": 0,
-   "time": 1.5
+   "time": 1.49
   },
   {
    "command": "umd2out.py -f ou.umd.dat -r xyz -s 100",
@@ -37,7 +37,7 @@
   {
    "command": "msd_umd.py -f ou.umd.dat -a tensor -b 1000000",
    "code": 0,
-   "time": 0.77
+   "time": 0.76
   },
   {
    "command": "vibrations_umd.py -f ou.umd.dat -n 1000000",
@@ -47,7 +47,7 @@
   {
    "command": "check_umd.py -f ou.umd.dat -i 1000000",
    "code": 0,
-   "time": 0.62
+   "time": 0.64
   },
   {
    "command": "umd2out.py -f ou.umd.dat -r xyz -i 1000000",
@@ -57,12 +57,12 @@
   {
    "command": "msd_umd.py -f all -b 1000000",
    "code": 0,
-   "time": 0.77
+   "time": 0.78
   },
   {
    "command": "msd_umd.py -f ou.umd.dat",
    "code": 0,
-   "time": 0.87
+   "time": 0.9
   }
  ],
  "numbers": {
@@ -74,7 +74,7 @@
   "ou.diffusion.tensor.dat after a complete run of msd_umd.py without -a tensor": "removed"
  },
  "files": {
-  "ou.diffusion.dat": "3ab8bc7e3a2ef02c6e3e74e6867dc5dd83e5aae6d8b5e8edeeb8a8533dd56d25",
+  "ou.diffusion.dat": "5a8b57d6bcdcf64bef24e62cc9113b053e1425c1cab84d902a252300dcc52b03",
   "ou.vibr.err.dat": "45fc32b18bde1fa4c4fc8ae3f6c36698f5309ad2040f25ced79e53784bc0759f",
   "ou.vacf.diffusion.dat": "ae28fd60e733091a7d638f05a99d6a8c7bd867e9922fe4657c28f6921280a28e",
   "ou.check.dat": "dc5a1e685265d757150cd7e2c7905fafd8aae452584320e4ca0584c8e6be430a",

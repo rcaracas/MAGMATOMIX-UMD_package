@@ -32,7 +32,7 @@ Each script runs in 1–2 s on a laptop, the whole workflow (12 steps) in about 
 - `averages.py -a -i 500`: density 2.445 g/cm³, P 1.29 ± 0.16 GPa, T 2999.5 ± 16 K, Cv 3.46 ± 0.22 N kB
 - `analyze_gofr.py` (`.coordinations.inp`): Si-O 4.00, Al-O 4.09, Fe-O 4.14, Mg-O 4.93, Na-O 5.90, Ca-O 7.72; Si-O cutoff 2.42 Å
 - `speciation_and_angles.py` (`.r1.stat.dat`): SiO₄ 69 % of the time, then free O, AlO₄, SiO₅, SiO₃; mean O-Si-O angle in SiO₄ 108.5°
-- `msd_umd.py` (`.diffusion.dat`): D(Si) 6.3 ± 0.6 × 10⁻⁹ m²/s, D(O) 10.6 ± 0.9 × 10⁻⁹ m²/s
+- `msd_umd.py` (`.diffusion.dat`): D(Si) 2.9 ± 0.7 × 10⁻⁹ m²/s, D(O) 5.9 ± 2.1 × 10⁻⁹ m²/s, fitted from 281 to 1124 fs. The run, 3 ps, is too short for the linear regime of most elements: their D are upper bounds, and the warnings say so
 - `composition_umd.py` (in the workflow; `.comp.3x3x3/summary.dat`): void fraction 0.006, a bulk melt without a gas phase, so the workflow does not run `exchange_umd.py`
 - `check_umd.py`: one warning, the energy drift (22 jumps of the conserved energy: electronic steps not converged in this run)
 

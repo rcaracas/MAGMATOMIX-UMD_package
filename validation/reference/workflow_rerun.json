@@ -1,7 +1,7 @@
 {
  "about": "the workflow with -i -s -c -a, run again (done before), then -g with other elements (reruns)",
  "environment": {
-  "commit": "3.4-dirty",
+  "commit": "3.5.6-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,17 +12,17 @@
   {
    "command": "umd_workflow.py -f pyrolite.a13.T3000K.outcar.umd.dat -i 500 -s 2 -c Si,Al -a O",
    "code": 0,
-   "time": 10.54
+   "time": 11.31
   },
   {
    "command": "umd_workflow.py -f pyrolite.a13.T3000K.outcar.umd.dat -i 500 -s 2 -c Si,Al -a O",
    "code": 0,
-   "time": 0.63
+   "time": 0.64
   },
   {
    "command": "umd_workflow.py -f pyrolite.a13.T3000K.outcar.umd.dat -i 500 -s 2 -g",
    "code": 0,
-   "time": 4.05
+   "time": 4.21
   }
  ],
  "numbers": {
@@ -73,20 +73,20 @@
   "pyrolite.a13.T3000K.outcar.umd.dat E_err": 0.0041,
   "pyrolite.a13.T3000K.outcar.umd.dat Cv(NkB)": 3.464,
   "pyrolite.a13.T3000K.outcar.umd.dat Cv_err": 0.22,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_Na(m2/s)": 2.836513993860439e-08,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_Na_err": 8.930484703926243e-09,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_Ca(m2/s)": 9.47564731724822e-09,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_Ca_err": 3.823906073540379e-09,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_Fe(m2/s)": 1.4218827352757574e-08,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_Fe_err": 1.946169300665213e-09,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_Mg(m2/s)": 1.5026484085524934e-08,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_Mg_err": 1.4105674195395775e-09,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_Al(m2/s)": 7.068500397871686e-09,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_Al_err": 1.578106594904635e-09,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_Si(m2/s)": 7.002432627317131e-09,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_Si_err": 6.726267087243589e-10,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_O(m2/s)": 1.1660279800442105e-08,
-  "pyrolite.a13.T3000K.outcar.umd.dat D_O_err": 8.896130875490537e-10,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_Na(m2/s)": 2.6967450353802377e-08,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_Na_err": 1.2831699219953332e-08,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_Ca(m2/s)": 3.936331346073673e-09,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_Ca_err": 1.5922735353201998e-09,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_Fe(m2/s)": 8.723655990525623e-09,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_Fe_err": 3.178081159799301e-09,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_Mg(m2/s)": 8.522420677596793e-09,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_Mg_err": 4.227772071221344e-09,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_Al(m2/s)": 5.1329569081891285e-09,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_Al_err": 2.538771019659528e-09,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_Si(m2/s)": 3.29929765629494e-09,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_Si_err": 1.1011783895428365e-09,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_O(m2/s)": 5.930428536620769e-09,
+  "pyrolite.a13.T3000K.outcar.umd.dat D_O_err": 3.101482542144193e-09,
   "pyrolite.a13.T3000K.outcar.umd.dat eta(Pa.s)": 0.00459953448907532,
   "pyrolite.a13.T3000K.outcar.umd.dat eta_err": 0.0011494120887653382,
   "pyrolite.a13.T3000K.outcar.umd.dat S_2PT(kB/atom)": 9.97218424413125,
@@ -107,13 +107,13 @@
   "pyrolite.a13.T3000K.outcar.vdos.thermo.dat": "e3aae5c4c37104fe32df7cb941da2bc55980d8593d66a1d67be3a3c722d762d8",
   "pyrolite.a13.T3000K.outcar.average_bonds.inp": "1aa5f492a97cffb5603dc5f0249943d1a1bff7a8ad5d414932ed7135a7af2f22",
   "pyrolite.a13.T3000K.outcar.maximum_bonds.inp": "4c8bbeb62c6c01fd8a43287ea9749c6557822cbd523bcc3b9cfb7b456f4cb2f6",
-  "umd_workflow.summary.dat": "7cebd199b9cb9b7d60ca8464151f1a66f61c8784f89a7a0fcac5d74fd2fc3b59",
+  "umd_workflow.summary.dat": "570bf5db18e3a3816239bf7a79db13704d7c818d532eaf962ddde1767e7369c1",
   "umd_workflow.log": "not compared",
   "pyrolite.a13.T3000K.outcar.visc.dat": "48cda46bac5e3d45a6959f73c762253072d85fbb0fc61a992db223a69036cae0",
   "pyrolite.a13.T3000K.outcar.angles.dat": "b6cac7ad88ac8d1750727490e85e38e87d5a042eeb51c4587c95ad46d88f9058",
   "pyrolite.a13.T3000K.outcar.vels.scf.dat": "4a3cec8edfa1beed52f150288c6b1a91fe5565f18f64e1a60ed4fdf5996cd0c5",
-  "pyrolite.a13.T3000K.outcar.msd.blocks.dat": "e4e8397cdeaf0e5346ebc7ba36c98d1a39894e9709510fc30691b15e4c60e28f",
-  "pyrolite.a13.T3000K.outcar.diffusion.dat": "a428397f3b0933cb849a4cbe59599d0b4bbf7240efe91c09ff40ed64a885a6cd",
+  "pyrolite.a13.T3000K.outcar.msd.blocks.dat": "471039f4ee041c83f5d38ce092820d3fe0d1a6cfb70109551c118177c71b4286",
+  "pyrolite.a13.T3000K.outcar.diffusion.dat": "ae8a55ec5d255d5b5143a1a5951179e8f6453736a24cf404bc01d01c89f14eb9",
   "pyrolite.a13.T3000K.outcar.r1.popul.dat": "2603a4b885e1602eabe7d88c64e75780514879eb570dd783c623402707a74435",
   "pyrolite.a13.T3000K.outcar.stress.scf.dat": "5e94af6158d2a98b9cecf3050ceb84c56370033c774a8eb63801a31c01e498bd",
   "pyrolite.a13.T3000K.outcar.2pt.dat": "2b473085659d7850f7719cf31061a08c0f512dfc0b05367fed957fadba858dd4",

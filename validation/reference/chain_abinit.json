@@ -1,7 +1,7 @@
 {
  "about": "ABINIT run parsed, then the workflow",
  "environment": {
-  "commit": "3.4-dirty",
+  "commit": "3.5.6-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,12 +12,12 @@
   {
    "command": "AbinitParser.py -f abinit.exMD.output",
    "code": 0,
-   "time": 0.71
+   "time": 0.68
   },
   {
    "command": "umd_workflow.py -f abinit.exMD.output.umd.dat",
    "code": 0,
-   "time": 6.95
+   "time": 7.15
   }
  ],
  "numbers": {
@@ -43,14 +43,14 @@
   "abinit.exMD.output.umd.dat E_err": ">1.3e-01",
   "abinit.exMD.output.umd.dat Cv(NkB)": 11.532,
   "abinit.exMD.output.umd.dat Cv_err": ">4.4e+00",
-  "abinit.exMD.output.umd.dat D_Mg(m2/s)": 1.4747718280463397e-08,
-  "abinit.exMD.output.umd.dat D_Mg_err": 1.97671056632944e-09,
-  "abinit.exMD.output.umd.dat D_Si(m2/s)": 1.3520131318893535e-08,
-  "abinit.exMD.output.umd.dat D_Si_err": 1.5764680789366731e-09,
-  "abinit.exMD.output.umd.dat D_O(m2/s)": 2.5484167430147155e-08,
-  "abinit.exMD.output.umd.dat D_O_err": 3.256746566874961e-09,
-  "abinit.exMD.output.umd.dat D_Fe(m2/s)": 5.787462795026479e-09,
-  "abinit.exMD.output.umd.dat D_Fe_err": 8.593246026542071e-10,
+  "abinit.exMD.output.umd.dat D_Mg(m2/s)": 7.2426377766918456e-09,
+  "abinit.exMD.output.umd.dat D_Mg_err": 2.1201223843916297e-10,
+  "abinit.exMD.output.umd.dat D_Si(m2/s)": 5.065464974454045e-09,
+  "abinit.exMD.output.umd.dat D_Si_err": 3.3278665005477674e-09,
+  "abinit.exMD.output.umd.dat D_O(m2/s)": 1.0849607028373087e-08,
+  "abinit.exMD.output.umd.dat D_O_err": 7.8786082154149e-09,
+  "abinit.exMD.output.umd.dat D_Fe(m2/s)": 8.954328914264277e-09,
+  "abinit.exMD.output.umd.dat D_Fe_err": NaN,
   "abinit.exMD.output.umd.dat eta(Pa.s)": 0.0007869320079449952,
   "abinit.exMD.output.umd.dat eta_err": 0.00018955257115298927,
   "abinit.exMD.output.umd.dat S_2PT(kB/atom)": 11.023043900388116,
@@ -94,14 +94,14 @@
  },
  "files": {
   "abinit.exMD.output.vibr.err.dat": "07380056a1b5ad548126bc4ce198b84c30da65afd393e2120f1c94be28ee8e2e",
-  "abinit.exMD.output.diffusion.dat": "ff0f2309cbd850e4715a8997d7fdd8ec020934feb7dd332daac3db5d6a3ee8c1",
+  "abinit.exMD.output.diffusion.dat": "6027b89a94b264e6b1f3cd5e3ca8e1a8a4e506c65d5c7daef5d02d552dacd34a",
   "abinit.exMD.output.vibr.dat": "ec8f3cd309af44ecf4d6ab0fa1cc8ee968a1b4bb2c9dfe5d7b6d2dea528e909a",
-  "umd_workflow.summary.dat": "db77ce3bfef9d7e67484f0a32f0c26cef9b5662807392fbd87ac8c4a82f2a6c8",
+  "umd_workflow.summary.dat": "1c52ee4020e48794d313c10a8a1a5f9a15cf329670e3fd48381300528b724d34",
   "abinit.exMD.output.r1.stat.dat": "7d6f99ca8f1a0081452f204b0d39db2a78c71e37cdc4b61c21a0843791bea37d",
   "umd_workflow.log": "not compared",
   "abinit.exMD.output.coordinations.inp": "e7ccb3c9b59d502e8e145a0231c7142f616b0105d49c02e6999440a5f7c5bb38",
   "abinit.exMD.output.umd.dat": "54ffda50fee61ae85e0362888e224621fc9b3a30977f8cdcb700cf61244b800c",
-  "abinit.exMD.output.msd.blocks.dat": "7888c42bc70211aba79726e709c63b9bb19bdcb66d48b791cbba07baf2281db9",
+  "abinit.exMD.output.msd.blocks.dat": "a759d0f38ae88f4bdc11709eef0bd3decf098efe41ee6d711805318c94d5174d",
   "abinit.exMD.output.gofr.dat": "b82c3c5bde0e223c565e98cf5e2d1a8fcca3a7c7b95bece4572300d3726814ca",
   "abinit.exMD.output.msd.dat": "3517a80573b0ba8c8153e06d0d5afc556f60554f356a53edc134295ddeb50c6e",
   "abinit.exMD.output.bonding.dat": "5a1e105fed696172d7a54973fba2c507a6d947e93d0dddcd89c2862de3566867",

@@ -1,7 +1,7 @@
 {
  "about": "LAMMPS water parsed, then the workflow",
  "environment": {
-  "commit": "3.4-dirty",
+  "commit": "3.5.6-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,12 +12,12 @@
   {
    "command": "LAMMPSParser2umd.py -f test.dump -l log.lammps",
    "code": 0,
-   "time": 2.44
+   "time": 2.51
   },
   {
    "command": "umd_workflow.py -f test.dump.umd.dat",
    "code": 0,
-   "time": 9.18
+   "time": 9.72
   }
  ],
  "numbers": {
@@ -44,10 +44,10 @@
   "test.dump.umd.dat E_err": ">1.5e-03",
   "test.dump.umd.dat Cv(NkB)": 4.246,
   "test.dump.umd.dat Cv_err": ">5.3e-01",
-  "test.dump.umd.dat D_O(m2/s)": 5.104204726935533e-09,
-  "test.dump.umd.dat D_O_err": 4.1051693145537416e-10,
-  "test.dump.umd.dat D_H(m2/s)": 1.0708692764027728e-08,
-  "test.dump.umd.dat D_H_err": 3.3281174871608334e-10,
+  "test.dump.umd.dat D_O(m2/s)": 3.136672452765401e-09,
+  "test.dump.umd.dat D_O_err": 5.937513453824879e-10,
+  "test.dump.umd.dat D_H(m2/s)": 4.34299283984186e-09,
+  "test.dump.umd.dat D_H_err": 6.124901006422859e-10,
   "test.dump.umd.dat eta(Pa.s)": 0.0010555720458084047,
   "test.dump.umd.dat eta_err": 0.00018759773913734108,
   "test.dump.umd.dat S_2PT(kB/atom)": 3.538068407570716,
@@ -82,12 +82,12 @@
   "test.dump.r1.lifetimes.pdf": "not compared",
   "test.dump.r1.step.dat": "ae54416a0fbbaa7688f05fff8d2f1cfe6452568467f92c51a8b70451bef501e2",
   "test.dump.r1.popul.dat": "a059c07b73700f1e7ccc9f758b176779dc9169df4b0e11f36f560a076cbaa1a9",
-  "umd_workflow.summary.dat": "41f9d70d1fa1fe09b2943223bbed9589c51b63aa9c16684374094d6491bfe37b",
+  "umd_workflow.summary.dat": "daee255cd7fbe08caac4bce957772759ab94aed98c0cc30d07bac731cec81e88",
   "umd_workflow.log": "not compared",
   "test.dump.vels.scf.dat": "7d157788d70f660297db3141fda1db2f3350d6aeaf30345fd1ee65c755e742cc",
   "test.dump.umd.dat": "4355fab80895e00386eba920125a9f4c1dec2b8217de2523f9af2634cea50c76",
   "test.dump.visc.dat": "f1b161ecd7f2e2de4e81387e193bf547ce2831b6a0fdd4f8e19046f88d4f12da",
-  "test.dump.msd.blocks.dat": "56d9f9cfa6b14fbaaa3aa5f43f03083328e2ab586ed0295f72a2a5fadff16105",
+  "test.dump.msd.blocks.dat": "3afbf7bfae377ba7b71c021e545095066d62c6aa6f64f7bd2d09e3a00dc44b8b",
   "test.dump.stress.scf.dat": "cc869d065892d3e34dc5a9083ea9a3fa11c662cff4f38cd8b9ff75515708bb61",
   "test.dump.angles.dat": "c409336ff6684978f7d327609d4fd58af6e73cbcdc2dcb1ef46c589b789cb57b",
   "test.dump.coordinations.inp": "2b788c973e117fac24921bfa2d3671310d50529ef2739ae2f340bc534ea38079",
@@ -95,7 +95,7 @@
   "fullthermo.dat": "744629696216dc941015c78862b66d3863fe2840bd68f91239ad97b443e4182a",
   "test.dump.r1.stat.dat": "a9b6d7fbe7f5d17848045a4772fc39c9d80da52f9bdd06b72e6409213f52f8e5",
   "gofrs_summary.txt": "80f3fe54f33fe181ebd0347f9805964ae4a1be65db8b7e143afb8964f26bd30f",
-  "test.dump.diffusion.dat": "47fc6ea18690bdcf1b7d1c162fafb4259ac609d977bf4ec495d45c1f3941ad03",
+  "test.dump.diffusion.dat": "90ca186f6afa562509eb401d016cfc8259d88b36b9506c96da20f5f58630986d",
   "test.dump.bondslives.dat": "a0ac5f02a5ad441570d4f914e0ad84566815a9e504997e72cc0f017da4fb6cbb",
   "test.dump.check.dat": "c80fd9c9d36af9ddf9c8becf454b9c13d31cf620f431081f098380422276e2ae",
   "umd_workflow.done": "not compared",

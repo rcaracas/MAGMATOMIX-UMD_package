@@ -1,7 +1,7 @@
 {
  "about": "CASTEP run parsed, then the workflow",
  "environment": {
-  "commit": "3.4-3-g777701e-dirty",
+  "commit": "3.5.6-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,12 +12,12 @@
   {
    "command": "CastepParser.py -f H.md",
    "code": 0,
-   "time": 0.79
+   "time": 0.82
   },
   {
    "command": "umd_workflow.py -f H.md.umd.dat",
    "code": 0,
-   "time": 4.8
+   "time": 4.99
   }
  ],
  "numbers": {
@@ -41,8 +41,8 @@
   "H.md.umd.dat E_err": ">1.1e-06",
   "H.md.umd.dat Cv(NkB)": 3.155,
   "H.md.umd.dat Cv_err": 0.34,
-  "H.md.umd.dat D_Fe(m2/s)": 2.497593694928838e-10,
-  "H.md.umd.dat D_Fe_err": 1.670244891378915e-11,
+  "H.md.umd.dat D_Fe(m2/s)": 7.293838968700068e-12,
+  "H.md.umd.dat D_Fe_err": 4.457802639919673e-12,
   "H.md.umd.dat eta(Pa.s)": 6.581325816643392e-06,
   "H.md.umd.dat eta_err": 5.486506347876503e-06,
   "H.md.umd.dat S_2PT(kB/atom)": 2.5299328266339143,
@@ -67,7 +67,7 @@
  },
  "files": {
   "H.md.check.dat": "284378c9a0894ef62f511746a01d06885a473ff868fbcfa7e0fde78f74f752b9",
-  "umd_workflow.summary.dat": "75025fe568b96aa2e24da84f12cb61bb46646c5dc05bc43fe759100632a7e126",
+  "umd_workflow.summary.dat": "4c4fb5a2b0cb0f220b0311dda7d930901c3876320d882a842a5587b99e7da08e",
   "umd_workflow.log": "not compared",
   "H.md.maximum_bonds.inp": "267e772c342edb40659642d0a863ef621a44a4fd5b249cd1c301023641382431",
   "H.md.average_bonds.inp": "c5b1237be588a787281b5e597b4c22ed004e97788e7c7feec3b92f9b08344a7d",
@@ -76,7 +76,7 @@
   "H.md.visc.dat": "69969f513d19aad4f2c7e461794b1d8fb8d8a1a25fe36a2722ccba18349ce6ad",
   "H.md.vibr.err.dat": "b758ec2d355465922d49ae3a7050b131e105ddd70fd6fcd295df755c36e5a644",
   "H.md.vdos.thermo.dat": "42c68b593cff089f5a64208f4dec82f94d9c91569927f8d1e8fe20134b521b7c",
-  "H.md.diffusion.dat": "2ef133fc395a28334f3a0e64555fb087e31267db4346d2546a0d293ae45be69b",
+  "H.md.diffusion.dat": "196a69234efbc07875c90f7294e4da9f5095701cce951e053e9dc82eebd04816",
   "fullthermo.dat": "66347665451f680cf0ba525ce30e5ca0a08c1f8fed8e26c805a89f448450cd15",
   "H.md.coordinations.inp": "a1109277eef77811fe662edef6d3079aafcd75136e55479d17ec271496a8a0d7",
   "gofrs_summary.txt": "94168488414dfe69bc49a00f84b574a8f1170e03b9c4a544c38bfcac8c434b9f",
@@ -85,7 +85,7 @@
   "umd_workflow.done": "not compared",
   "H.md.stress.scf.dat": "8c60f3804a7707a218b26f362b7c136ce9a6e5a4cfadd0d71a4cfcf182a42359",
   "H.md.vels.scf.dat": "d14d72ee9bd423a96318b6220c5855a92f7716eff0495396c74a61b961b44989",
-  "H.md.msd.blocks.dat": "4b81b12370a1a53c3fc78637f8ccaeff8fe8e77d3c60904c8c15c1577593edec",
+  "H.md.msd.blocks.dat": "5c2c276a915147af6e247d629d051259b8a92fa3deaaf53279c5c9756028b834",
   "H.md.umd.dat": "41d4700afbaf4d753712a34a3ba610609e9028e4b40f21f3df1cca4d1dfcb90e",
   "H.md.msd.dat": "926b546f589dba05f1e2ad0ac7ed600ed8a4f035ba804ed34db8eef9ab1137c6",
   "H.md.vibr.dat": "b2cc180db23cea2077a285fab912edd8b4f0217e3dbb123b84df2d0f0ad3a336"

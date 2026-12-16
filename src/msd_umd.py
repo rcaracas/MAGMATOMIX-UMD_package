@@ -11,7 +11,9 @@ import umd_processes_fast as umdpf
 import time
 import ast
 import numpy as np
-from analyze_msd import calculation_diffusivities, block_diffusivity_error, diffusion_exponent, regime_warning, fit_end, ballistic_end, BALLISTIC_ALPHA
+from analyze_msd import calculation_diffusivities, block_diffusivity_error, linear_exponent, cage_warning, regime_warning, fit_end, default_window, BALLISTIC_ALPHA, CAGE_EXCESS, END_FACTOR, LATE_FACTOR
+
+BLOCK_REACH = 1.5          #the fits of the blocks must reach 1.5 times the start of the fit window
 
 
 def msd_fft(x):#Mean square displacement of each column of x (time along axis 0), averaged over all the time origins
@@ -101,25 +103,26 @@ def plane_directions(arg,step=5):#Unit vectors every step degrees in the plane o
     return thetas, np.cos(np.radians(thetas))[:,None]*a+np.sin(np.radians(thetas))[:,None]*b, a, b
 
 
-def write_tensor(filename,umdfile,elements,Dfull,Dblocks,tmins,tmax,tend,plane):#Diffusion tensor of each element, principal values and directions, and D in a plane
-    #Dfull[element] : the 6 components (m2/s) ; Dblocks[element] : the 6 components fitted on each block (list), or [] ; errors from the spread over the blocks,
-    #scaled as block_diffusivity_error : stdev * sqrt(tmax/(nblocks*tend))
-    def err(values):#values : one row per block
+def write_tensor(filename,umdfile,elements,Dfull,Dblocks,tmins,tmaxs,tends,plane):#Diffusion tensor of each element, principal values and directions, and D in a plane
+    #Dfull[element] : the 6 components (m2/s) ; Dblocks[element] : the 6 components fitted on each block (list), or [] ; tmins, tmaxs : the fit window of
+    #each element, tends : the end of its block fits ; errors from the spread over the blocks, scaled as block_diffusivity_error : stdev * sqrt(tmax/(nblocks*tend))
+    def err(values,tmax,tend):#values : one row per block
         return np.std(values,axis=0,ddof=1)*np.sqrt(tmax/(len(values)*tend))
     f = open(filename,'w')
-    f.write('# Diffusion tensors from '+umdfile+' : <dr_i dr_j> = 2 D_ij t, fit from fit_start (of each element) to '+str(tmax)+' fs ; D in m2/s ; '
+    f.write('# Diffusion tensors from '+umdfile+' : <dr_i dr_j> = 2 D_ij t, fit from fit_start to fit_end (of each element) ; D in m2/s ; '
             +('errors from '+str(max(len(B) for B in Dblocks))+' blocks' if max(len(B) for B in Dblocks) > 1 else 'no errors (no blocks)')+'\n')
     f.write('# D along a unit vector n : n.D.n ; isotropic D = trace/3 (= D of the total MSD) ; principal directions : cartesian unit vectors\n')
-    for el,D6,B,tmin in zip(elements,Dfull,Dblocks,tmins):
+    for el,D6,B,tmin,tmax,tend in zip(elements,Dfull,Dblocks,tmins,tmaxs,tends):
         B = np.array(B)
         blocks = len(B) > 1
-        e6 = err(B) if blocks else np.full(6,np.nan)
+        e6 = err(B,tmax,tend) if blocks else np.full(6,np.nan)
         w, v = principal(D6)
-        ew = err([principal(b)[0] for b in B]) if blocks else np.full(3,np.nan)
+        ew = err([principal(b)[0] for b in B],tmax,tend) if blocks else np.full(3,np.nan)
         iso = np.trace(tensor(D6))/3.0
-        eiso = err([np.trace(tensor(b))/3.0 for b in B]) if blocks else np.nan
+        eiso = err([np.trace(tensor(b))/3.0 for b in B],tmax,tend) if blocks else np.nan
         f.write('\nelement '+el+'\n')
         f.write('fit_start_(fs)\t'+str(tmin)+'\n')
+        f.write('fit_end_(fs)\t'+str(tmax)+'\n')
         f.write('component\tD_(m2/s)\terror\n')
         for lab,d,e in zip(TensorLabels,D6,e6):
             f.write(lab+'\t'+str(d)+'\t'+str(e)+'\n')
@@ -137,9 +140,9 @@ def write_tensor(filename,umdfile,elements,Dfull,Dblocks,tmins,tmax,tend,plane):
         f.write('theta_(deg)\t'+'\t'.join(el+'\t'+el+'_error' for el in elements)+'\n')
         for th,n in zip(thetas,dirs):
             row = [str(th)]
-            for D6,B in zip(Dfull,Dblocks):
+            for D6,B,tmax,tend in zip(Dfull,Dblocks,tmaxs,tends):
                 row.append(str(n @ tensor(D6) @ n))
-                row.append(str(err([n @ tensor(bb) @ n for bb in B])) if len(B) > 1 else 'nan')
+                row.append(str(err([n @ tensor(bb) @ n for bb in B],tmax,tend)) if len(B) > 1 else 'nan')
             f.write('\t'.join(row)+'\n')
     f.close()
     print('Diffusion tensors printed in file ',filename)
@@ -148,7 +151,7 @@ def write_tensor(filename,umdfile,elements,Dfull,Dblocks,tmins,tmax,tend,plane):
 def main(argv):
     vv = 1
     ballistic = 0
-    autostart = True            #the fit starts at the end of the ballistic regime of each element, unless -b is given
+    autostart = True            #the fit starts at the end of the cage regime of each element, unless -b is given
     FitEnd = None
     nBlocks = 5
     umdpf.headerumd()
@@ -178,16 +181,24 @@ def main(argv):
             print (' The MSD is averaged over all the possible time origins, for time lags up to half the length of the trajectory.')
             print (' It is computed with Fast Fourier Transforms, so no sub-sampling of the time origins is needed.')
             print ('-v : VerticalJump. the MSD is written every VerticalJump time lags. Default is 1.')
-            print ('-b : Ballistic. number of steps of the ballistic regime; the MSD is written and fitted only for time lags >= Ballistic.')
-            print ('     Default : the MSD is written from the lag 0, and the fit of each element starts at the end of its ballistic regime, the first')
-            print ('     time at which the local exponent d ln MSD / d ln t (2 in free flight, 1 in diffusion), averaged over a factor 1.3 in time,')
-            print ('     falls below '+str(BALLISTIC_ALPHA)+' (as analyze_msd.py) ; its axes and tensor components start there too.')
-            print ('-e : FitEnd. last time lag, in steps, of the linear fit of the MSD giving the diffusion coefficients.')
-            print ('     Default is 0.75 of the last lag of a block (see -n ; with -n 0 or 1, of a block as for 5 blocks), i.e. 7.5% of the trajectory for 5 blocks.')
-            print ('     Longer fits, up to lags with few independent time origins, give much noisier D ; increase -e for slow, sub-diffusive systems.')
-            print ('-n : nBlocks. the trajectory is also cut into nBlocks consecutive blocks; the spread of the D fitted on each block gives')
-            print ('     the error on D, stdev(D_blocks)*sqrt(FitEnd/(nBlocks*end of the block fit)). The block MSDs are written in <base>.msd.blocks.dat, used also by analyze_msd.py.')
-            print ('     The fit on the blocks ends at most at 0.75 of their last lag. Default is 5 ; 0 or 1 to switch off.')
+            print ('-b : Ballistic. start of the fit, in steps ; the MSD is written and fitted only for time lags >= Ballistic.')
+            print ('     Default : the MSD is written from the lag 0, and the fit of each element starts at the end of its cage regime (as')
+            print ('     analyze_msd.py). After the ballistic regime (local exponent d ln MSD / d ln t, averaged over a factor 1.3 in time, above '+str(BALLISTIC_ALPHA)+')')
+            print ('     the atoms still rattle in the cage of their neighbours, which adds 1-2 A^2 to the MSD of a melt over 0.3-2 ps : its slope')
+            print ('     comes down to 6 D from above, and a fit there overestimates D (by 10-120 % in silicate melts at 3000 K, up to 3 times')
+            print ('     for minor elements). The slope over [t, 2t] is compared with the late slope, fitted over the last factor '+str(int(LATE_FACTOR))+' of the')
+            print ('     usable lags (9.4 - 37.5 % of the run) ; the fit starts at 2t after the last t at which it exceeds the late slope by more')
+            print ('     than '+str(int(100*CAGE_EXCESS))+' %. If it still does at the late window, the run is too short for the linear regime : the fit takes the')
+            print ('     late window, and D is an upper bound (a warning says so). Its axes and tensor components take the window of the total MSD')
+            print ('     of the element.')
+            print ('-e : FitEnd. end of the fit, in steps. Default : '+str(int(END_FACTOR))+' times the start, at least 7.5 % and at most 37.5 % of the trajectory')
+            print ('     (0.15 and 0.75 of the last lag). The window can also be set by hand afterwards, with analyze_msd.py -s -e or -v.')
+            print ('-n : nBlocks. the trajectory is also cut into consecutive blocks ; the spread of the D fitted on each block gives the error')
+            print ('     on D, stdev(D_blocks)*sqrt(end of the fit/(number of blocks*end of the block fit)). The fit on the blocks ends at most at')
+            print ('     0.75 of their last lag, and must reach '+str(BLOCK_REACH)+' times the start of the fit of the element : nBlocks is the largest number')
+            print ('     of blocks, used when they are long enough, otherwise fewer (2 at least ; an error from 2 or 3 blocks is itself uncertain by')
+            print ('     50-70 %). The block MSDs are written in <base>.msd.blocks.dat (nan beyond the lags of the shorter blocks), used also by')
+            print ('     analyze_msd.py. Default is 5 ; 0 or 1 to switch off.')
             print ("-m : mode. 'elements' (default) to print the mean MSD of each element, or 'atoms' to print the MSD of each individual atom followed by the mean MSD of each element.")
             print ('-a : Axes. decomposition of the MSD along axes. If absent, only the total MSD is computed. Options are:')
             print ('     cart  : along the cartesian axes x, y, z. The three components add up to the total MSD.')
@@ -207,8 +218,9 @@ def main(argv):
             print ('Output : <base>.msd.dat, one time column (fs), then one column per element (or per atom and per element)')
             print (' named El for the total MSD, and El_x, El_a, El_1 ... for the components along the axes. MSD in A^2.')
             print (' <base>.diffusion.dat : diffusion coefficient of each element (and along each axis), D = slope/6 for the total MSD')
-            print (' and slope/2 along one axis, with its error, the R^2 of the fit, and the exponent alpha of MSD ~ t^alpha over the fit window')
-            print (' (1 for normal diffusion, < 1 if still sub-diffusive). For finer fits, plots (-v), or many files at once, use analyze_msd.py.')
+            print (' and slope/2 along one axis, with its error, the R^2 of the fit, the exponent alpha of MSD - c ~ t^alpha over the fit window')
+            print (' (c the intercept of the fit, the offset of the cage ; 1 for normal diffusion, < 1 if the MSD still curves down), and the fit window.')
+            print (' For windows set by hand with plots (-v), or many files at once, use analyze_msd.py.')
             sys.exit()
         elif opt in ("-f", "--fumdfile"):
             umdfile = str(arg)
@@ -312,22 +324,10 @@ def main(argv):
         lags = np.arange(ballistic,maxlag,vv)
         Instants = list(lags*TimeStep)
 
-        #Blocks of the trajectory : their MSDs give the errors on D, and their length the default end of the fit
-        #(fitting up to long lags, which have few independent time origins, makes D much noisier)
-        blocklen = nsteps//(nBlocks if nBlocks > 1 else 5)
-        blocklags = np.arange(ballistic,blocklen//2,vv)
-        if FitEnd is None:
-            if len(blocklags) == 0 :
-                print('ERROR : the ballistic regime -b is longer than half a block of ',blocklen,' steps. Use fewer blocks -n, a smaller -b, or set the end of the fit -e.')
-                sys.exit()
-            FitEnd = int(0.75*blocklags[-1])
-            print('The fit of the MSD ends at 0.75 of the last lag of a block of ',blocklen,' steps : ',FitEnd,' steps.')
-        elif FitEnd > lags[-1]:
+        times = np.array(Instants)
+        if FitEnd is not None and FitEnd > lags[-1]:
             print('The end of the fit -e is beyond the last lag ; it is set to ',lags[-1],' steps.')
             FitEnd = lags[-1]
-        if np.sum((lags >= ballistic) & (lags <= FitEnd)) < 3 :
-            print('ERROR : the fit window from -b ',ballistic,' to ',FitEnd,' steps must contain at least 3 time lags. Set a later end of the fit -e, or use fewer blocks -n.')
-            sys.exit()
 
         total, proj = msd_atoms(X,lags,U,AxesMode=="cart")
         if AxesMode == "tensor":
@@ -337,18 +337,48 @@ def main(argv):
         typat = np.array(MyCrystal.typat)
         MSDel = msd_elements(total,proj,typat,MyCrystal.ntypat)
 
-        #MSD of each block of the trajectory, for the errors on the diffusion coefficients
-        BlockMSD = []
+        #Fit window of each element (analyze_msd.default_window, as analyze_msd.py) : from the end of its cage regime (or -b) to 4 times its
+        #start, 7.5 - 37.5 % of the run (or -e) ; its axes and tensor components take the window of its total MSD
+        windows = []
+        for itypat in range(MyCrystal.ntypat):
+            tmin, tmax, note = default_window(times,MSDel[itypat][0],None if autostart else ballistic*TimeStep,None if FitEnd is None else FitEnd*TimeStep)
+            if np.sum((times >= tmin) & (times <= tmax)) < 3 :
+                print('ERROR : the fit window of ',MyCrystal.elements[itypat],' from ',tmin,' to ',tmax,' fs must contain at least 3 time lags. Set the start -b or the end -e of the fit.')
+                sys.exit()
+            if note != '':
+                print('WARNING :',MyCrystal.elements[itypat],':',note)
+            windows.append((tmin,tmax,note))
+
+        #MSD of the blocks of the trajectory, for the errors on the diffusion coefficients : for each element the most blocks (nBlocks at most,
+        #2 at least) whose fit, up to 0.75 of their last lag, reaches 1.5 times the start of its window (a later window needs longer blocks)
+        def block_lags(nb):
+            return np.arange(ballistic,(nsteps//nb)//2,vv)
+        nblocks = {}                                                    #element -> number of blocks
         if nBlocks > 1 :
-            if len(blocklags) == 0 or np.sum(blocklags <= 0.75*blocklags[-1]) < 3 :
-                print('WARNING : the blocks are too short compared to the ballistic regime ; no errors on D. Use fewer blocks -n or a smaller -b.')
-            else :
-                print('Calculating the MSD of ',nBlocks,' blocks of ',blocklen,' steps')
-                for kk in range(nBlocks):
-                    tb, pb = msd_atoms(X[kk*blocklen:(kk+1)*blocklen],blocklags,U,AxesMode=="cart",progress=False)
-                    if AxesMode == "tensor":
-                        pb = tensor_components(pb)
-                    BlockMSD.append(msd_elements(tb,pb,typat,MyCrystal.ntypat))
+            for itypat in range(MyCrystal.ntypat):
+                nb = nBlocks
+                while nb > 2 and (len(block_lags(nb)) < 3 or fit_end(block_lags(nb)*TimeStep) < BLOCK_REACH*windows[itypat][0]) :
+                    nb -= 1
+                bl = block_lags(nb)
+                if len(bl) == 0 or np.sum(bl <= 0.75*bl[-1]) < 3 :
+                    print('WARNING : the blocks are too short for ',MyCrystal.elements[itypat],' ; no errors on its D. Use fewer blocks -n or a smaller -b.')
+                else :
+                    nblocks[itypat] = nb
+        BlockMSD = {}                                                   #element -> one array (1+nAxes, lags of its blocks) per block
+        for nb in sorted(set(nblocks.values()),reverse=True):
+            group = [itypat for itypat in nblocks if nblocks[itypat] == nb]
+            atoms = np.isin(typat,group)
+            blocklen = nsteps//nb
+            print('Calculating the MSD of ',nb,' blocks of ',blocklen,' steps for ',','.join(MyCrystal.elements[itypat] for itypat in group))
+            for kk in range(nb):
+                tb, pb = msd_atoms(X[kk*blocklen:(kk+1)*blocklen][:,atoms],block_lags(nb),U,AxesMode=="cart",progress=False)
+                if AxesMode == "tensor":
+                    pb = tensor_components(pb)
+                for itypat in group:
+                    sel = typat[atoms] == itypat
+                    BlockMSD.setdefault(itypat,[]).append(np.array([tb[:,sel].mean(axis=1)]+[pb[:,sel,k].mean(axis=1) for k in range(nAxes)]))
+        if nBlocks > 1 and len(set(nblocks.values())) > 1 :
+            print('The fit windows need longer blocks for some elements : '+', '.join(MyCrystal.elements[itypat]+' '+str(nb) for itypat,nb in sorted(nblocks.items()))+' blocks.')
         if Mode == "atoms":
             MSDat = np.zeros((MyCrystal.natom,1+nAxes,len(lags)))
             for iatom in range(MyCrystal.natom):
@@ -383,73 +413,86 @@ def main(argv):
         f.close()
         print ('MSDs for '+Mode+' printed in file ',msdfile)
 
-        if BlockMSD != []:
+        if BlockMSD != {}:
             blockfile = base + '.msd.blocks.dat'
+            longest = block_lags(min(nblocks.values()))                #the lags of the longest blocks ; nan beyond the lags of shorter ones
             f = open(blockfile,'w')
-            f.write('# MSD of '+str(nBlocks)+' consecutive blocks of '+str(blocklen)+' steps of '+umdfile+', for the errors on the diffusion coefficients\n')
-            f.write('time_(fs)\t'+'\t'.join(lab+'#'+str(kk+1) for lab in ellabels for kk in range(nBlocks))+'\n')
-            for ii in range(len(blocklags)):
-                f.write(str(blocklags[ii]*TimeStep)+'\t'+'\t'.join(str(BlockMSD[kk][itypat][jj][ii]) for itypat in range(MyCrystal.ntypat) for jj in range(1+nAxes) for kk in range(nBlocks))+'\n')
+            if len(set(nblocks.values())) == 1 :
+                f.write('# MSD of '+str(max(nblocks.values()))+' consecutive blocks of '+str(nsteps//max(nblocks.values()))+' steps of '+umdfile+', for the errors on the diffusion coefficients\n')
+            else :
+                f.write('# MSD of consecutive blocks of '+umdfile+', for the errors on the diffusion coefficients : '+', '.join(MyCrystal.elements[itypat]+' '+str(nb)+' blocks of '+str(nsteps//nb)+' steps' for itypat,nb in sorted(nblocks.items()))+' ; nan beyond the half of the blocks of an element\n')
+            f.write('time_(fs)\t'+'\t'.join(ellabels[itypat*(1+nAxes)+jj]+'#'+str(kk+1) for itypat in sorted(nblocks) for jj in range(1+nAxes) for kk in range(nblocks[itypat]))+'\n')
+            for ii in range(len(longest)):
+                f.write(str(longest[ii]*TimeStep)+'\t'+'\t'.join((str(BlockMSD[itypat][kk][jj][ii]) if ii < BlockMSD[itypat][kk].shape[1] else 'nan') for itypat in sorted(nblocks) for jj in range(1+nAxes) for kk in range(nblocks[itypat]))+'\n')
             f.close()
             print ('MSDs of the blocks printed in file ',blockfile)
 
-        #Diffusion coefficients : linear fit of the MSD between the end of the ballistic regime (of each element, or -b) and FitEnd
-        tmax = FitEnd*TimeStep
-        times = np.array(Instants)
-        tmins = []
-        for itypat in range(MyCrystal.ntypat):
-            tb = ballistic_end(times,MSDel[itypat][0],tmax) if autostart else ballistic*TimeStep
-            if tb is None:
-                print('WARNING : the ballistic regime of ',MyCrystal.elements[itypat],' (local alpha > ',BALLISTIC_ALPHA,') lasts beyond the fit window : fitted from 0')
-                tb = 0.0
-            tmins.append(tb)
-        fitstart = 'the end of the ballistic regime of each element (column fit_start_(fs) : local exponent below '+str(BALLISTIC_ALPHA)+')' if autostart else str(ballistic*TimeStep)
+        #Diffusion coefficients : linear fit of the MSD of each element over its window
+        if autostart and FitEnd is None :
+            fitstart = 'the end of the cage regime of each element (the slope over [t, 2t] within '+str(int(100*CAGE_EXCESS))+' % of the late slope, after the end of the ballistic regime) to '+str(int(END_FACTOR))+' times the start, 7.5 - 37.5 % of the run'
+        else :
+            fitstart = (('the end of the cage regime of each element' if autostart else str(ballistic*TimeStep)+' fs (-b)')+' to '
+                        +(str(int(END_FACTOR))+' times the start, 7.5 - 37.5 % of the run' if FitEnd is None else str(FitEnd*TimeStep)+' fs (-e)'))
         difffile = base + '.diffusion.dat'
         f = open(difffile,'w')
-        if BlockMSD != []:
-            errorstring = 'error from the spread of D over '+str(nBlocks)+' blocks of '+str(blocklen)+' steps'
+        if BlockMSD != {}:
+            errorstring = 'error from the spread of D over the blocks of '+(str(nsteps//list(nblocks.values())[0])+' steps' if len(set(nblocks.values())) == 1 else 'each element')+' : '+', '.join(MyCrystal.elements[itypat]+' '+str(nb) for itypat,nb in sorted(nblocks.items()))
         else :
             errorstring = 'error = standard error of the slope of the fit (underestimated : the MSD points are correlated)'
-        f.write('# Diffusion coefficients from '+msdfile+' : linear fit of the MSD from '+fitstart+' to '+str(tmax)+' fs ; D = slope/6 (total) or slope/2 (along one axis) ; '+errorstring+'\n')
+        f.write('# Diffusion coefficients from '+msdfile+' : linear fit of the MSD from '+fitstart+' (columns fit_start_(fs), fit_end_(fs)) ; D = slope/6 (total) or slope/2 (along one axis) ; '+errorstring+'\n')
         f.write('column\tD_(m2/s)\tD_error_(m2/s)\tR_squared\talpha\tfit_start_(fs)\tfit_end_(fs)\n')
-        print ('\nDiffusion coefficients, fit from '+fitstart+' to '+str(tmax)+' fs ; '+errorstring)
-        print ('{:<10s}{:>14s}{:>14s}{:>10s}{:>8s}{:>12s}'.format('column','D (m2/s)','error','R^2','alpha','start (fs)'))
+        print ('\nDiffusion coefficients, fit from '+fitstart+' ; '+errorstring)
+        print ('{:<10s}{:>14s}{:>14s}{:>10s}{:>8s}{:>12s}{:>12s}'.format('column','D (m2/s)','error','R^2','alpha','start (fs)','end (fs)'))
         icol = 0
         lowalpha = False
+        caged = []          #elements whose atoms do not leave their cage over the run
         Dtensor = []        #6 components of each element (tensor mode), on the full trajectory and on each block
         Dtensorblocks = []
-        blocktimes = blocklags*TimeStep
-        tend = min(fit_end(blocktimes),tmax) if BlockMSD != [] else tmax
+        tmins, tmaxs, tends = [], [], []
         for itypat in range(MyCrystal.ntypat):
-            tmin = tmins[itypat]
+            tmin, tmax, note = windows[itypat]
+            blocks = BlockMSD.get(itypat,[])
+            blocktimes = block_lags(nblocks[itypat])*TimeStep if blocks != [] else np.array([])
+            tend = min(fit_end(blocktimes),tmax) if blocks != [] else tmax
+            tmins.append(tmin)
+            tmaxs.append(tmax)
+            tends.append(tend)
             for jj in range(1+nAxes):
                 lab = ellabels[icol]
                 icol += 1
                 dimension = 3 if jj == 0 else 1
                 D, D_err, R2, slope, intercept = calculation_diffusivities(times,MSDel[itypat][jj],tmin,dimension,tmax)
-                if BlockMSD != []:
-                    D_err = block_diffusivity_error(blocktimes,[BlockMSD[kk][itypat][jj] for kk in range(nBlocks)],tmin,tmax,dimension)
+                if blocks != []:
+                    D_err = block_diffusivity_error(blocktimes,[block[jj] for block in blocks],tmin,tmax,dimension)
                 offdiagonal = AxesMode == "tensor" and jj > 3          #<dr_i dr_j> with i != j : of any sign, no exponent
-                alpha = float('nan') if offdiagonal else diffusion_exponent(times,MSDel[itypat][jj],tmin,tmax)#1 for normal diffusion, < 1 if the window is still sub-diffusive
+                alpha = float('nan') if offdiagonal else linear_exponent(times,MSDel[itypat][jj],tmin,tmax)#1 for normal diffusion, < 1 if the MSD still curves down
+                if jj == 0 and cage_warning(slope,intercept,tmin,tmax) != '':
+                    caged.append(MyCrystal.elements[itypat])
                 f.write(lab+'\t'+str(D)+'\t'+str(D_err)+'\t'+str(R2)+'\t'+str(alpha)+'\t'+str(tmin)+'\t'+str(tmax)+'\n')
-                print ('{:<10s}{:>14.4e}{:>14.4e}{:>10.4f}{:>8.2f}{:>12.1f}'.format(lab,D,D_err,R2,alpha,tmin))
+                print ('{:<10s}{:>14.4e}{:>14.4e}{:>10.4f}{:>8.2f}{:>12.1f}{:>12.1f}'.format(lab,D,D_err,R2,alpha,tmin,tmax))
                 if not offdiagonal and regime_warning(alpha) != '':
                     lowalpha = True
             if AxesMode == "tensor":
                 Dtensor.append([calculation_diffusivities(times,MSDel[itypat][1+k],tmin,1,tmax)[0] for k in range(6)])
-                blockfit = BlockMSD != [] and np.sum((blocktimes >= tmin) & (blocktimes <= tend)) >= 3   #the blocks reach beyond the ballistic regime
-                Dtensorblocks.append([[calculation_diffusivities(blocktimes,BlockMSD[kk][itypat][1+k],tmin,1,tend)[0] for k in range(6)] for kk in range(nBlocks)] if blockfit else [])
+                blockfit = blocks != [] and np.sum((blocktimes >= tmin) & (blocktimes <= tend)) >= 3   #the block fits reach the window
+                Dtensorblocks.append([[calculation_diffusivities(blocktimes,block[1+k],tmin,1,tend)[0] for k in range(6)] for block in blocks] if blockfit else [])
         f.close()
         print ('Diffusion coefficients printed in file ',difffile)
         if AxesMode == "tensor":
             print('')
-            write_tensor(base+'.diffusion.tensor.dat',umdfile,MyCrystal.elements,Dtensor,Dtensorblocks,tmins,tmax,tend,plane)
-        noerror = [el for el,tmin in zip(MyCrystal.elements,tmins) if BlockMSD != [] and np.sum((blocktimes >= tmin) & (blocktimes <= tend)) < 3]
+            write_tensor(base+'.diffusion.tensor.dat',umdfile,MyCrystal.elements,Dtensor,Dtensorblocks,tmins,tmaxs,tends,plane)
+        noerror = [MyCrystal.elements[itypat] for itypat in nblocks if np.sum((block_lags(nblocks[itypat])*TimeStep >= tmins[itypat]) & (block_lags(nblocks[itypat])*TimeStep <= tends[itypat])) < 3]
         if noerror:
-            print ('WARNING : no error on D for',','.join(noerror),': their ballistic regime ends after the end of the block fits (',tend,'fs). Use fewer blocks -n.')
+            print ('WARNING : no error on D for',','.join(noerror),': their fit starts after the end of the block fits. Use fewer blocks -n.')
+        unresolved = [el for el,w in zip(MyCrystal.elements,windows) if w[2].startswith('the slope of the MSD still comes down')]
+        if unresolved:
+            print ('WARNING : the run is too short for the linear regime of',','.join(unresolved),': their D, fitted over the late window, are upper bounds.')
+        if caged:
+            print ('WARNING : the MSD of',','.join(caged),'grows less over the fit window than its offset (the cage of the neighbours) : these atoms')
+            print ('          stay in their cage over the run (a solid ?), and their D is not significant.')
         if lowalpha:
-            print ('WARNING : alpha is outside 0.9-1.1 for some columns : the fit window is not in the diffusive regime (MSD ~ t^alpha) ;')
-            print ('          alpha < 0.9 (sub-diffusive) : consider a larger -e ; alpha > 1.1 (ballistic) : consider a larger -b and -e.')
+            print ('WARNING : alpha is outside 0.9-1.1 for some columns : the MSD is not linear over the fit window (MSD - c ~ t^alpha, c the offset of the cage) ;')
+            print ('          alpha < 0.9 (still caged) : consider a later start -b, or a longer run ; alpha > 1.1 (ballistic) : consider a later start -b and end -e.')
 
         end=time.time()
         print("runtime :",end-start)

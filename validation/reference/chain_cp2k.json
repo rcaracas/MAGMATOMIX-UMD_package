@@ -1,7 +1,7 @@
 {
  "about": "CP2K run parsed, then the workflow",
  "environment": {
-  "commit": "3.4-dirty",
+  "commit": "3.5.6-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,12 +12,12 @@
   {
    "command": "CP2KParser.py -f position.xyz -v velocity.xyz -r force.xyz -e log.out -a stress.out -c main_2.out",
    "code": 0,
-   "time": 4.44
+   "time": 4.46
   },
   {
    "command": "umd_workflow.py -f position.xyz.umd.dat",
    "code": 0,
-   "time": 10.07
+   "time": 10.76
   }
  ],
  "numbers": {
@@ -44,12 +44,12 @@
   "position.xyz.umd.dat E_err": ">1.2e-03",
   "position.xyz.umd.dat Cv(NkB)": 3.064,
   "position.xyz.umd.dat Cv_err": 0.25,
-  "position.xyz.umd.dat D_O(m2/s)": 2.384794793528534e-09,
-  "position.xyz.umd.dat D_O_err": 7.205619956129902e-11,
-  "position.xyz.umd.dat D_H(m2/s)": 6.949910024213691e-09,
-  "position.xyz.umd.dat D_H_err": 2.1523942752905364e-10,
-  "position.xyz.umd.dat D_S(m2/s)": 4.6355678905510514e-10,
-  "position.xyz.umd.dat D_S_err": 1.5712790937290918e-10,
+  "position.xyz.umd.dat D_O(m2/s)": 4.366685180801365e-09,
+  "position.xyz.umd.dat D_O_err": NaN,
+  "position.xyz.umd.dat D_H(m2/s)": 4.413843270146348e-09,
+  "position.xyz.umd.dat D_H_err": 4.302851682398594e-10,
+  "position.xyz.umd.dat D_S(m2/s)": 5.389151465752583e-10,
+  "position.xyz.umd.dat D_S_err": 2.1265449022899327e-10,
   "position.xyz.umd.dat eta(Pa.s)": 0.00016240443272728188,
   "position.xyz.umd.dat eta_err": 2.7723891059487977e-05,
   "position.xyz.umd.dat S_2PT(kB/atom)": 2.5172569111262035,
@@ -88,7 +88,7 @@
  "files": {
   "position.xyz.vibr.err.dat": "07de95203c6a7f4d3433a48136f40d75e42ff8c298ce663023fc1782e1ad1686",
   "position.xyz.coordinations.inp": "152efe163ebea372caa6fe729226a829b6fdde4d2e257755aaac2d57c4c836cf",
-  "umd_workflow.summary.dat": "2530de0d98a7f12263e33464b447ad3d34a9f12a1a1f5eaa1b3daea1e937dde7",
+  "umd_workflow.summary.dat": "145bd9918d91ce8d815a66b68adb6874f4a71a44776528872743214e9a6567f7",
   "umd_workflow.log": "not compared",
   "position.xyz.r1.lifetimes.pdf": "not compared",
   "position.xyz.bondslives.dat": "b55956457954d252bbf189f95881cdbeb0b3e970fb779b5227548ea7dd453790",
@@ -101,12 +101,12 @@
   "position.xyz.stress.scf.dat": "8ff602e1d3e0519c96cae5399625b69d842ef2c9aa729db3dc3bd766f91483e6",
   "position.xyz.vels.scf.dat": "3cdf86957962163ada2cc024eb8d8f4a0ddf51aa0bca24816dc50b95f878260c",
   "fullthermo.dat": "a80a8b3bc05e523b8e27c00090087ebac13cd368b04cf332bafdb527c563986a",
-  "position.xyz.diffusion.dat": "fc23dc3d8874589086d525405eea3a18623681b59387e4891601cd1ac1d54354",
+  "position.xyz.diffusion.dat": "f79588e596524c4d0e2bd26481b1119f2d59f13d10a23503f00721a2d09dc0f6",
   "position.xyz.2pt.dat": "eb872e153e13b844b80f1ab00ce1bd66cc841a1d80ab7352a2af8e8e72afc66e",
   "gofrs_summary.txt": "3531aee99e10f07fc293c5499fe891b7cd15e5441ac164b6b7c229c9bbde6e5b",
   "position.xyz.r1.popul.dat": "9a360d78cff2b148e82591458e0d0536aca926850bc65694a77f10272387b4c1",
   "position.xyz.gofr.dat": "99e8632f1d1338eff4f9da397d00713abd6194d4f5334bcb9011a166e81f80b9",
-  "position.xyz.msd.blocks.dat": "e36a98952b7a30329dc22b4cb304b8836fdc1c482684e08afb0a28a941334930",
+  "position.xyz.msd.blocks.dat": "621498482851081283606db37c1155eabb4081a9b79474d19a564fcc99b420ef",
   "position.xyz.check.dat": "3b17b216d0e26800713b6e6808dd9b6ea497e9f2b99aff9f1097ccccf17b2d2b",
   "position.xyz.maximum_bonds.inp": "aad9e50f1dc26552a1574967a9be2347bb5731328f5405f8c22979f0bc3fecdc",
   "position.xyz.bonding.dat": "bfabef7d289d86280249fc27634f072fd803316a3c1782f14bb907413f9933b1",

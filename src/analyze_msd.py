@@ -50,7 +50,7 @@ def calculation_diffusivities(t,data,tmin,dimension=3,tmax=None):
 
 
 def diffusion_exponent(t,data,tmin,tmax):
-    """exponent alpha of MSD ~ t^alpha over the fit window (slope in log-log scale)
+    """exponent alpha of MSD ~ t^alpha over the fit window (slope in log-log scale), for the cluster MSDs of analyze_msd_clusters.py
     alpha = 1 for normal diffusion ; alpha < 1 means the window is still in the sub-diffusive (caged) regime, alpha > 1 in the ballistic one"""
     window = (t >= tmin) & (t <= tmax) & (t > 0) & (data > 0)
     if np.sum(window) < 3:
@@ -58,7 +58,98 @@ def diffusion_exponent(t,data,tmin,tmax):
     return stats.linregress(np.log(t[window]), np.log(data[window]))[0]
 
 
+def linear_exponent(t,data,tmin,tmax):
+    """exponent alpha of MSD - c ~ t^alpha over the fit window (slope in log-log scale), c the intercept of the linear fit over the window,
+    for the MSDs of the elements (msd_umd.py, analyze_msd.py) : the cage of the neighbours adds a constant c of 1-2 A^2 to the MSD of a melt,
+    so that the MSD itself grows as t^0.5-0.9 in a window where it is linear. alpha = 1 for normal diffusion ; alpha < 1 means the MSD
+    still curves down over the window (the cage has not relaxed), alpha > 1 that it curves up (ballistic). For a window that starts
+    near t = 0 use diffusion_exponent : there c would be the negative intercept of the ballistic regime"""
+    window = (t >= tmin) & (t <= tmax) & (t > 0)
+    if np.sum(window) < 3:
+        return float('nan')
+    y = data[window] - stats.linregress(t[window], data[window])[1]
+    ok = y > 0
+    if np.sum(ok) < 3:
+        return float('nan')
+    return stats.linregress(np.log(t[window][ok]), np.log(y[ok]))[0]
+
+
+def cage_warning(slope,intercept,tmin,tmax):
+    """warning when the MSD grows less over the fit window than its offset, the intercept of the fit (the extent of the cage of the
+    neighbours) : the atoms do not leave their cage over the run (a solid ; 15-90 % of the offset in glycine, corundum, ZnS at 1000 K,
+    1.2-9 times in silicate melts at 3000 K), and D is not significant"""
+    if intercept > 0 and slope*(tmax-tmin) < intercept:
+        return 'the MSD grows less over the fit window (%.3g A^2) than its offset (%.3g A^2, the cage) : the atoms stay in their cage over the run, D is not significant' % (slope*(tmax-tmin), intercept)
+    return ''
+
+
 BALLISTIC_ALPHA = 1.2     #the ballistic regime (MSD ~ t^2) ends when the local exponent of the MSD falls below this
+USABLE = 0.75             #the fits use the lags up to 0.75 of the last one of the MSD (the last ones have few independent time origins)
+LATE_FACTOR = 4.0         #the late window, reference of the slope of the MSD : the last factor 4 of the usable lags
+CAGE_EXCESS = 0.10        #the cage has relaxed once the slope over [t, 2t] exceeds the late slope by less than 10 %
+END_FACTOR = 4.0          #the fit ends at 4 times its start
+
+
+def usable_end(t):
+    """latest end of a fit window : 0.75 of the last time of the MSD, i.e. 37.5 % of the run"""
+    return USABLE*t[-1]
+
+
+def minimum_end(t):
+    """earliest default end of a fit window : 0.15 of the last time of the MSD, i.e. 7.5 % of the run (the default end up to 3.5.6)"""
+    return 0.15*t[-1]
+
+
+def cage_end(t,data,tstart):
+    """end of the cage regime, from which the MSD is linear : after the ballistic regime the atoms still rattle in the cage of their
+    neighbours, which adds 1-2 A^2 to the MSD over 0.3-2 ps in silicate melts at 3000 K, and the slope of the MSD comes down to 6 D from
+    above. The slope over [s, 2s], for s from tstart up by factors of 1.1, is compared with the late slope, fitted over the last factor
+    LATE_FACTOR of the usable lags ; the cage has relaxed at 2s after the last s at which the slope exceeds the late slope by more than
+    CAGE_EXCESS. Returns (start, resolved) : (start of the late window, False) when the excess lasts up to the late window (the run is too
+    short for the linear regime) ; (tstart, None) when the MSD is too short for the comparison"""
+    tlate = usable_end(t)/LATE_FACTOR
+    late = (t >= tlate) & (t <= usable_end(t))
+    s = max(tstart, float(np.min(t[t > 0]))) if np.any(t > 0) else tstart
+    if np.sum(late) < 3 or 2*s > tlate:
+        return tstart, None
+    slope_late = stats.linregress(t[late], data[late])[0]
+    start, excess = tstart, False
+    while 2*s <= tlate:
+        window = (t >= s) & (t <= 2*s)
+        if np.sum(window) >= 3:
+            excess = stats.linregress(t[window], data[window])[0] > (1.0+CAGE_EXCESS)*slope_late
+            if excess:
+                start = 2*s
+        s *= 1.1
+    if excess:                                      #still above the late slope at the last comparison
+        return float(tlate), False
+    return float(start), True
+
+
+def default_window(t,data,tmin=None,tmax=None):
+    """fit window of an MSD : from the end of the cage regime (cage_end, after the end of the ballistic regime) to END_FACTOR times its
+    start, at least minimum_end and at most usable_end ; tmin, tmax not None (set by hand) replace the start, the end. data : the
+    total MSD of the element, whose window its axes take too. Returns (tmin, tmax, note) ; note : '' or what the user should know"""
+    note = ''
+    if tmin is None:
+        tb = ballistic_end(t,data)
+        if tb is None:
+            tb = float(t[0])
+            note = 'the local exponent of the MSD stays above %g (ballistic) : fitted from the start of the MSD' % BALLISTIC_ALPHA
+        tmin, resolved = cage_end(t,data,tb)
+        if resolved is None:
+            note = 'the MSD is too short to find the end of the cage regime : fitted from the end of the ballistic regime, D is not reliable'
+        elif not resolved:
+            note = ('the slope of the MSD still comes down at %.0f fs : the run is too short for the linear regime ; D from the late window, '
+                    '%.0f - %.0f fs, is an upper bound' % (tmin, tmin, usable_end(t)))
+        if tmax is not None and np.sum((t >= tmin) & (t <= tmax)) < 3:
+            tmin = tb
+            note = 'the end of the fit set by hand comes before the end of the cage regime : fitted from the end of the ballistic regime'
+    if tmax is None:
+        tmax = min(max(END_FACTOR*tmin, minimum_end(t)), usable_end(t))
+        if np.sum((t >= tmin) & (t <= tmax)) < 3:  #a start set by hand near the end of the MSD
+            tmax = float(t[-1])
+    return float(tmin), float(tmax), note
 
 
 def ballistic_end(t,data,tmax=None):
@@ -84,9 +175,9 @@ def ballistic_end(t,data,tmax=None):
 def regime_warning(alpha):
     """warning when the fit window is not in the diffusive regime, MSD ~ t^alpha with alpha = 1"""
     if alpha < 0.9:
-        return ' < 0.9 : the fit window is still sub-diffusive (caged) ; consider a larger end of the fit -e'
+        return ' < 0.9 : the fit window is still sub-diffusive (caged) ; consider a later window -s, -e (-b, -e in msd_umd.py), or a longer run'
     if alpha > 1.1:
-        return ' > 1.1 : the fit window is still ballistic ; consider a larger start -s (or -b in msd_umd.py) and end -e of the fit'
+        return ' > 1.1 : the fit window is still ballistic ; consider a later start -s (or -b in msd_umd.py) and end -e of the fit'
     return ''
 
 
@@ -100,12 +191,22 @@ def read_blocks(blockfile):
     return alldata[:,0], blocks
 
 
+def valid_blocks(t,blocks):
+    """the times and the block MSDs of an element over the lags of its blocks : the blocks file has nan beyond them when the elements
+    have blocks of different lengths (msd_umd.py since 3.5.7)"""
+    if len(blocks) == 0:
+        return t, blocks
+    valid = np.all(np.isfinite(np.array(blocks)),axis=0)
+    return t[valid], [b[valid] for b in blocks]
+
+
 def block_diffusivity_error(t,blocks,tmin,tmax,dimension=3):
     """error on the D fitted between tmin and tmax on the full trajectory, from the spread of the D fitted on each block of it
     the block MSDs are shorter, so their fit window ends at most at 0.75 of their last time, tend
     the variance of a fitted D grows with the end of the fit window and decreases with the length of the trajectory, so that
     error = stdev(D_blocks) * sqrt(tmax / (nblocks * tend)) ; it is stdev(D_blocks)/sqrt(nblocks) when both windows are the same"""
-    tend = min(fit_end(t), tmax)
+    t, blocks = valid_blocks(t,blocks)
+    tend = min(fit_end(t), tmax) if len(t) > 0 else tmax
     if len(blocks) < 2 or np.sum((t >= tmin) & (t <= tend)) < 3:
         return float('nan')
     D = [calculation_diffusivities(t,data,tmin,dimension,tend)[0] for data in blocks]
@@ -123,9 +224,11 @@ def fit_msd(fit,tmin,tmax):
     if fit['blocks'] is not None:
         D_err = block_diffusivity_error(fit['blocktimes'],fit['blocks'],tmin,tmax,fit['dimension'])
         if np.isnan(D_err):#the error of the linear fit would be much too small : none rather than a wrong one
-            note = 'no error : the window must start before the end of the block fits, %.0f fs' % fit_end(fit['blocktimes'])
-    fit.update(tmin=tmin, tmax=tmax, D=D, D_err=D_err, R2=R2, slope=slope, intercept=intercept, alpha=diffusion_exponent(t,data,tmin,tmax),
-               note=note)
+            note = ('no error : the window must start before the end of the block fits, %.0f fs ; msd_umd.py with this window (-b, -e) makes longer blocks'
+                    % fit_end(valid_blocks(fit['blocktimes'],fit['blocks'])[0]))
+    cage = cage_warning(slope,intercept,tmin,tmax)
+    fit.update(tmin=tmin, tmax=tmax, D=D, D_err=D_err, R2=R2, slope=slope, intercept=intercept, alpha=linear_exponent(t,data,tmin,tmax),
+               note=' ; '.join(n for n in (note,cage) if n != ''), cage=cage)
     return True
 
 
@@ -229,26 +332,29 @@ def headerfile(atoms, dirpath, headfile):
 
 def main(argv):
     """     ********* Main program *********     """
-    SkipTemps = None                                                                #None : the end of the ballistic regime of each column
-    EndTemps = None
+    SkipTemps = None                                                                #None : the end of the cage regime of each column
+    EndTemps = None                                                                 #None : 4 times the start, 7.5 - 37.5 % of the run
     headfile = ''
     plot = False
     try:
         options,arg = getopt.getopt(argv,"hs:e:f:v",["sSkipTemps","eEndTemps","file","visual"])
     except getopt.GetoptError:
-        print('analyze_msd.py -s <SkipTemps>(time in fs, default : end of the ballistic regime) -e <EndTemps>(time in fs, default see -h) -f <header file (default none)> -v')
+        print('analyze_msd.py -s <SkipTemps>(time in fs, default : end of the cage regime) -e <EndTemps>(time in fs, default see -h) -f <header file (default none)> -v')
         sys.exit()
     for opt,arg in options:
         if opt == '-h':
             print('analyze_msd.py program to compute self diffusivities from the msd.dat files of msd_umd.py and write them in a diffusivities.txt file per subfolder')
-            print('analyze_msd.py -s <SkipTemps>(time in fs, default : end of the ballistic regime) -e <EndTemps>(time in fs, default see below) -f <header file (default none)> -v')
-            print('The MSD is fitted linearly between SkipTemps (end of the ballistic regime) and EndTemps.')
-            print('Default SkipTemps : the end of the ballistic regime of each column, the first time at which the local exponent')
-            print('d ln MSD / d ln t (2 in free flight, 1 in diffusion), averaged over a factor 1.3 in time, falls below '+str(BALLISTIC_ALPHA)+'. After it the')
-            print('MSD is often still sub-diffusive (alpha < 1 : the atoms rattle in the cage of their neighbours) : check alpha, with -v.')
-            print('Default EndTemps : 0.75 of the last time of the blocks in <base>.msd.blocks.dat if it exists, otherwise 0.15 of the last')
-            print('time of the MSD (the same for the default 5 blocks of msd_umd.py). Longer fits, up to lags with few independent time')
-            print('origins, give much noisier D ; increase EndTemps for slow, sub-diffusive systems.')
+            print('analyze_msd.py -s <SkipTemps>(time in fs, default : end of the cage regime) -e <EndTemps>(time in fs, default see below) -f <header file (default none)> -v')
+            print('The MSD is fitted linearly between SkipTemps and EndTemps (the same windows as msd_umd.py). Both can be set by hand, here or with -v.')
+            print('Default SkipTemps : the end of the cage regime of each column. After the ballistic regime (local exponent d ln MSD / d ln t,')
+            print('averaged over a factor 1.3 in time, above '+str(BALLISTIC_ALPHA)+') the atoms still rattle in the cage of their neighbours, which adds 1-2 A^2')
+            print('to the MSD of a melt over 0.3-2 ps : its slope comes down to 6 D from above, and a fit there overestimates D (by 10-120 %')
+            print('in silicate melts at 3000 K, up to 3 times for minor elements). The slope over [t, 2t] is compared with the late slope, fitted')
+            print('over the last factor '+str(int(LATE_FACTOR))+' of the usable lags (9.4 - 37.5 % of the run) ; the fit starts at 2t after the last t at which')
+            print('it exceeds the late slope by more than '+str(int(100*CAGE_EXCESS))+' %. If it still does at the late window, the run is too short for the')
+            print('linear regime : the fit takes the late window, and D is an upper bound (a warning says so). The axes El_x ... take the window')
+            print('of the total MSD El.')
+            print('Default EndTemps : '+str(int(END_FACTOR))+' times SkipTemps, at least 0.15 and at most 0.75 of the last time of the MSD (7.5 - 37.5 % of the run).')
             print('-v : display each MSD with its linear fit and the fit window (grey), one at a time (default: no display). Two clicks on the')
             print('     graph set the fit window of this MSD : the first one its start, the second one its end ; D, its error, R^2 and alpha')
             print('     are fitted again at once. Automatic : back to the default window. Previous/Next : the other MSDs, one pass ; Next reads')
@@ -259,20 +365,21 @@ def main(argv):
             print('headerfile is a txt file containing the element and number (useful to compute the densities)')
             print('')
             print('This code produces a diffusivities.txt file with:')
-            print('     - a column with filename, then the start (\'ballistic\' : the end of the ballistic regime of each column) and end of the fit')
-            print('       of -s/-e (fs), and the origin of the error (blocks or fit)')
+            print('     - a column with filename, then the start and end of the fit of -s/-e (fs ; \'automatic\' : the default window of each')
+            print('       column), and the origin of the error (blocks or fit)')
             print('     - 8 columns per atom type (all the columns found in the files of the folder ; nan if a file does not have it)')
             print('         - Diffusivity (m^2/s), D = slope/6 for the total MSD and slope/2 for the MSD along one axis (columns El_x, El_a, ...)')
             print('         - stdev on diffusivity (m^2/s): if <base>.msd.blocks.dat (written by msd_umd.py) exists, the standard error')
             print('           from the D fitted on each block of the trajectory, stdev(D_blocks)*sqrt(EndTemps/(nblocks*end of the block fit)),')
             print('           i.e. stdev(D_blocks)/sqrt(nblocks) when the block and full fits share the same window ; otherwise the standard')
-            print('           error of the slope of the fit, which underestimates the uncertainty as the MSD points are correlated')
+            print('           error of the slope of the fit, which underestimates the uncertainty as the MSD points are correlated. A window')
+            print('           starting after the end of the block fits has no error (nan) : msd_umd.py with this window (-b, -e) adapts its blocks')
             print('         - R^2  coefficient associated to the fit')
             print('         - slope of the fit')
             print('         - intercept (y(x=0))')
-            print('         - alpha, exponent of MSD ~ t^alpha over the fit window : 1 for normal diffusion, < 1 if the window is still sub-diffusive,')
-            print('           > 1 if still ballistic ; a warning is printed when alpha is outside 0.9-1.1')
-            print('         - start and end of the fit window of this column (fs) : those of -s/-e (by default the end of its ballistic regime),')
+            print('         - alpha, exponent of MSD - c ~ t^alpha over the fit window, c the intercept of the fit (the offset of the cage) : 1 for')
+            print('           normal diffusion, < 1 if the MSD still curves down (cage), > 1 if it curves up (ballistic) ; a warning outside 0.9-1.1')
+            print('         - start and end of the fit window of this column (fs) : those of -s/-e (by default its own window, see above),')
             print('           or those set by clicks with -v')
             sys.exit()
         elif opt in ("-s","--sSkipTemps"):
@@ -304,24 +411,20 @@ def main(argv):
             blockfile = file[:-len('.msd.dat')]+'.msd.blocks.dat'
             if os.path.isfile(blockfile):
                 BlockTemps, blocks = read_blocks(blockfile)
-                tmax = fit_end(BlockTemps,EndTemps)                         #by default 0.75 of the last time of a block
                 error = 'blocks'
             else:
                 BlockTemps, blocks = None, {}
-                tmax = 0.15*Temps[-1] if EndTemps is None else EndTemps   #by default as for 5 blocks : 0.75 * (last time / 5)
                 error = 'fit'
-            print(file,': fit from ',('the end of the ballistic regime of each column' if SkipTemps is None else SkipTemps),' to ',tmax,
+            print(file,': fit from ',('the end of the cage regime of each column' if SkipTemps is None else SkipTemps),' to ',
+                  ('4 times its start (7.5 - 37.5 % of the run)' if EndTemps is None else EndTemps),
                   ' fs ; errors on D from the '+('blocks in '+blockfile if error=='blocks' else 'linear fit'))
             fits = {}
             for atom in columns:
                 data = alldata[:,columns.index(atom)+1]
-                tmin = SkipTemps
-                if tmin is None:#the end of the ballistic regime of the total MSD of the element, also for its axes (El_x ...)
-                    total = atom.split('_')[0]
-                    tmin = ballistic_end(Temps,alldata[:,columns.index(total)+1] if total in columns else data,tmax)
-                    if tmin is None:
-                        print('   ',atom,': the ballistic regime (local alpha > ',BALLISTIC_ALPHA,') lasts beyond the fit window : fitted from 0')
-                        tmin = 0.0
+                total = atom.split('_')[0]                  #the window of the total MSD of the element, also for its axes (El_x ...)
+                tmin, tmax, note = default_window(Temps,alldata[:,columns.index(total)+1] if total in columns else data,SkipTemps,EndTemps)
+                if note != '' and (atom == total or total not in columns):
+                    print('   ',atom,':',note)
                 fit = {'title':file+' : '+atom, 't':Temps, 'msd':data, 'default':(tmin,tmax),
                        'dimension':1 if '_' in atom else 3,                 #El_x, El_a, El_1 ... are MSDs projected along one axis
                        'blocktimes':BlockTemps, 'blocks':blocks.get(atom)}
@@ -331,8 +434,10 @@ def main(argv):
                 warning = regime_warning(fit['alpha'])
                 if warning != '':
                     print('   ',atom,': alpha = ','%.2f' % fit['alpha'],warning)
+                if fit['cage'] != '':
+                    print('   ',atom,':',fit['cage'])
                 fits[atom] = fit
-            rows.append((file,(SkipTemps,tmax),error,fits))
+            rows.append((file,(SkipTemps,EndTemps),error,fits))
         folders.append((dirpath,atoms,rows))
     allfits = [fit for dirpath, atoms, rows in folders for file, window, error, fits in rows for fit in fits.values()]
     if plot and allfits != []:
@@ -344,7 +449,7 @@ def main(argv):
     for dirpath, atoms, rows in folders:                                            #written after the plots, with the windows set there
         f = headerfile(atoms, dirpath, headfile)
         for file, window, error, fits in rows:
-            results = [file, 'ballistic' if window[0] is None else str(window[0]), str(window[1]), error]
+            results = [file, 'automatic' if window[0] is None else str(window[0]), 'automatic' if window[1] is None else str(window[1]), error]
             for atom in atoms:
                 if atom not in fits:
                     results.extend(['nan']*8)

@@ -107,7 +107,7 @@ code { font-family:Menlo, Consolas, monospace; font-size:8.3pt; white-space:nowr
 <span class="io"><b>out:</b> one table, its name records the options</span></div>
 
 <h2>Transport properties</h2>
-<div class="card"><span class="name">msd_umd.py</span> <span class="what">&mdash; mean square displacements (FFT, all time origins) and diffusion coefficients with errors; also along axes and the diffusion tensor.</span>
+<div class="card"><span class="name">msd_umd.py</span> <span class="what">&mdash; mean square displacements (FFT, all time origins) and diffusion coefficients with errors; also along axes and the diffusion tensor. Fit from the end of the cage regime to 4 times its start; by hand -b -e (steps).</span>
 <span class="cmd">msd_umd.py -f run.umd.dat -i skip -s sampling -m elements|atoms -a cart|cryst|tensor -n 5 -b -e</span>
 <span class="io"><b>out:</b> <code>&lt;base&gt;.msd.dat</code>, <code>.msd.blocks.dat</code>, <code>.diffusion.dat</code> (+ <code>.diffusion.tensor.dat</code>)</span></div>
 
@@ -115,7 +115,7 @@ code { font-family:Menlo, Consolas, monospace; font-size:8.3pt; white-space:nowr
 <span class="cmd">msrd_umd.py -f run.umd.dat -b &lt;base&gt;.bonding.dat -c Si -a O -x 4 -g 50 -w window -v -p</span>
 <span class="io"><b>out:</b> <code>&lt;base&gt;.SiO4.msrd.time.dat</code> (MSRD(t), lab and body), <code>.msrd.dat</code> (summary), with <code>-p</code> <code>.msrd.pdf</code> (the plot of <code>-v</code>)</span></div>
 
-<div class="card"><span class="name">analyze_msd.py</span> <span class="what">&mdash; refits the D of all the MSD files below the folder, with another window; -v: plots, two clicks set the fit window.</span>
+<div class="card"><span class="name">analyze_msd.py</span> <span class="what">&mdash; refits the D of all the MSD files below the folder, by default with the windows of msd_umd.py, or another one; -v: plots, two clicks set the fit window.</span>
 <span class="cmd">analyze_msd.py -s start_fs -e end_fs -v</span>
 <span class="io"><b>out:</b> <code>diffusivities.txt</code> per folder (D, error, R&sup2;, alpha, fit window)</span></div>
 

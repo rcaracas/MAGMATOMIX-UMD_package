@@ -1,7 +1,7 @@
 {
  "about": "umd_workflow.py, ZnS 1000 K, on-the-fly ML",
  "environment": {
-  "commit": "3.4-dirty",
+  "commit": "3.5.6-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,7 +12,7 @@
   {
    "command": "umd_workflow.py -f zns.T1000K.prod.outcar.umd.dat",
    "code": 0,
-   "time": 27.01
+   "time": 28.43
   }
  ],
  "numbers": {
@@ -39,10 +39,10 @@
   "zns.T1000K.prod.outcar.umd.dat E_err": 0.0021,
   "zns.T1000K.prod.outcar.umd.dat Cv(NkB)": 14.451,
   "zns.T1000K.prod.outcar.umd.dat Cv_err": 3.4,
-  "zns.T1000K.prod.outcar.umd.dat D_S(m2/s)": -1.9152608150291497e-10,
-  "zns.T1000K.prod.outcar.umd.dat D_S_err": 8.260938283400242e-12,
-  "zns.T1000K.prod.outcar.umd.dat D_Zn(m2/s)": -6.171789086759977e-10,
-  "zns.T1000K.prod.outcar.umd.dat D_Zn_err": 3.1688487234279704e-11,
+  "zns.T1000K.prod.outcar.umd.dat D_S(m2/s)": -9.117908317482485e-13,
+  "zns.T1000K.prod.outcar.umd.dat D_S_err": 3.760121115250633e-12,
+  "zns.T1000K.prod.outcar.umd.dat D_Zn(m2/s)": -1.5683350995229966e-12,
+  "zns.T1000K.prod.outcar.umd.dat D_Zn_err": 9.057425482522107e-12,
   "zns.T1000K.prod.outcar.umd.dat eta(Pa.s)": 9.820172874864569e-05,
   "zns.T1000K.prod.outcar.umd.dat eta_err": 1.5703989468773665e-05,
   "zns.T1000K.prod.outcar.umd.dat S_2PT(kB/atom)": 7.36847426416441,
@@ -110,13 +110,13 @@
   "zns.T1000K.prod.outcar.r1.popul.dat": "7388e5523a8c28a3404cd97eae3b82c2f607bcbbb550259161c795404b4ba27d",
   "zns.T1000K.prod.outcar.visc.dat": "ca02e85346e4f63f88e8c14ca7e2f5ec3f59ec51de11d4dc2b93e9288f5c9f59",
   "zns.T1000K.prod.outcar.vels.scf.dat": "21ef4a02bfe3d91608522e49422a700677f2f66ab52d8bd10249cafd0f590103",
-  "umd_workflow.summary.dat": "b8d3bf8c61653c68bf4c3a51cd0c5adb5e409def99cdd0a8800d819537bd493c",
+  "umd_workflow.summary.dat": "c0e422eff0550c313bcc6b231b531ecc4181df8206d6d7840be9d01ac27bf9a6",
   "umd_workflow.log": "not compared",
   "zns.T1000K.prod.outcar.2pt.dat": "4c8b8a4ef1444441e7f9a71b83cd1dc13d5f5d5b9da8ab5c643f4321a8bc3f27",
   "zns.T1000K.prod.outcar.stress.scf.dat": "0cde266d62381c4c685d8c6d470af255cc7fc97b230ca9a0dce813d2b56d1c77",
-  "zns.T1000K.prod.outcar.msd.blocks.dat": "b9e488695d72b1b08778c1a0a8e9d682a9812555897ec1de710fab14df33fd3b",
+  "zns.T1000K.prod.outcar.msd.blocks.dat": "e215f23679aa73b14948b82a7eb1566349e27cd4c57628f556f92b42296097a9",
   "zns.T1000K.prod.outcar.angles.dat": "c18bf129d571a062409e493184e96a0526f28a6faefd986e308f5d3cc1372d38",
-  "zns.T1000K.prod.outcar.diffusion.dat": "cb34a7440fb2b8c8f324a704d49015d545a02479d1103b579c48793f163d8dc5",
+  "zns.T1000K.prod.outcar.diffusion.dat": "3014817a0ff790be4cfd06e249b30dae2dafe3634954a75800a7e0925b2112d7",
   "zns.T1000K.prod.outcar.maximum_bonds.inp": "cd2768fdec8d9876c7f55a463edda64d599833cf5f8de718364c56f99593a4eb",
   "zns.T1000K.prod.outcar.average_bonds.inp": "27feac0cf32e06fb4eb15b565c1aec41d5f37043fbecf72415622f7d165f13b2",
   "zns.T1000K.prod.outcar.r1.step.dat": "d3e168ebba18fbb8680ac5ed8b95d417bab76daf5175db820fbe4b7516e7d257",
