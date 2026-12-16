@@ -207,7 +207,7 @@ def read_outcar(FileName,InitialStep,SkipStep):
                     if [int(x) for x in entry[4:]] != MyCrystal.types:
                         print('Error. Run',nrun,'of the file has other atoms (ions per type',' '.join(entry[4:]),') than the first run (',
                               ' '.join(str(x) for x in MyCrystal.types),'). Parse the runs separately.')
-                        sys.exit()
+                        sys.exit(1)
                 #POTIM : the line of the list of parameters (every version of VASP), or the copy of the INCAR (VASP 6)
                 if entry[0] == 'POTIM' and len(entry) > 2 and entry[1] == '=' and (len(entry) == 3 or 'time-step' in entry):
                     try:
@@ -307,7 +307,7 @@ def read_outcar(FileName,InitialStep,SkipStep):
                             positionsread = False
                             if StepTime == 0.0:
                                 print('Error. No time step (POTIM) found in',FileName,'before its first ionic step')
-                                sys.exit()
+                                sys.exit(1)
                             nomove = False
                             if nrun == 0:
                                 nrun = 1
@@ -488,8 +488,8 @@ def main(argv):
             string = 'Total simulation time ' + str(CurrentTime) + ' fs, done in ' + str(int(CurrentTime/TimeStep)) + ' steps of ' + str(TimeStep) + ' fs each.'
         print(string)
     else:
-        print ('Error. The outcar files ',OUTCARname,' does not exist')
-        sys.exit()
+        print('Error. The OUTCAR file',OUTCARname,'does not exist')
+        sys.exit(1)                     #an error : a batch conversion counts the file as failed
 
  
 
