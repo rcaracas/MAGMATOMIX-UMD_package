@@ -35,6 +35,8 @@ v3.5.6 (December 2026): vibrations_umd.py, the width of the peaks of the vDOS wi
 harmonic thermodynamics (normalization of the vDOS, correlation of its noise).
 v3.5.7 (December 2026): msd_umd.py and analyze_msd.py fit D from the end of the cage regime (D of melts was too large), with
 errors from blocks per element; VaspParser.py reads an OUTCAR cut in the middle of a line (a job stopped while VASP wrote it).
+v3.5.8 (December 2026): sites_umd.py, the interstitial atoms of solids: the sites they visit, their jumps, their trapping by an
+impurity (residence time, free energy); VaspParser.py ends its errors with the exit code 1.
 
 MAJOR AIMS for the v2.0:
 speciation: chemical (pair) bonds
