@@ -611,6 +611,32 @@ def t_msrd(folder,outs):#msrd_umd.py -c Si -a O -w 120 on the synthetic SiO4 and
     return out
 
 
+def t_sites(folder,outs):#sites_umd.py on the synthetic crystals : the jumps, the escapes and the time in every shell as designed (exact : the false visits, shorter
+    #than the shortest stay, are left out), the first jumps of each atom at their snapshot, the sizes of the bonds of the trap computed there by brute force
+    t = truth_of(folder,'sites')
+    out = []
+    for name, sub in (('diamond','sites_diamond.sites.bond.H-N'),('fcc','sites_fcc.sites.void.H'),('oxide','sites_oxide.sites.atom.H-Al')):
+        truth = t[name]
+        q = P.table(os.path.join(folder,sub,'summary.dat'),'quantity',sep='\t')
+        shells = P.table(os.path.join(folder,sub,'shells.dat'),'shell' if name != 'fcc' else 'class',sep='\t')
+        rows = {(str(int(r['vertices'])) if name == 'fcc' else k):r for k,r in shells.items()}
+        out += [('sites %s : sites' % name,q['sites']['value'],truth['sites'],0),('sites %s : jumps' % name,q['jumps']['value'],truth['jumps'],0)]
+        for k,v in truth['occupation'].items():
+            out.append(('sites %s : time in the %s %s' % (name,'voids of' if name == 'fcc' else 'shell',k),rows[k]['occupation'],v,1e-5))
+        for k,n in enumerate(truth.get('shells',[])):
+            out.append(('sites %s : sites of the shell %d' % (name,k),rows[str(k)]['sites'],n,0))
+        if 'shells' in truth:
+            out += [('sites %s : escapes' % name,q['trap_escapes']['value'],truth['escapes'],0),('sites %s : captures' % name,q['trap_captures']['value'],truth['captures'],0)]
+        for key,v in truth.items():
+            if key in q and key not in ('sites','jumps'):
+                out.append(('sites %s : %s' % (name,key),q[key]['value'],v,1.0 if 'after_the_jump' in key else 2e-5*max(1.0,abs(v))))
+        lines = [l.split() for l in open(os.path.join(folder,sub,'jumps.dat')) if l[0].isdigit()]
+        atoms = sorted({int(l[0]) for l in lines})
+        times = {(atoms.index(int(l[0])),round(float(l[1]))-1) for l in lines}
+        out.append(('sites %s : first jumps found at their snapshot' % name,sum((a,s) in times for a,s in truth['first_jumps']),len(truth['first_jumps']),0))
+    return out
+
+
 def t_castep(folder,outs):#CastepParser.py on the synthetic .md files : every value of the UMD files against the values the .md files were written from,
     #within the rounding of the UMD file ; the numbers of values off (0), so that the result is the same on every system
     return parser_truth(folder,'castep',(('npt','castep_npt.md.umd.dat'),('nvt','castep_nvt.md.umd.dat'),('nvt_is','castep_is.umd.dat')),'CASTEP')
@@ -1053,6 +1079,10 @@ CASES += [
     Case('syn_msrd',[],[('@synthetic.py',['msrd']),('bonding_umd.py',['-f','msrd.umd.dat','-l','2.1']),
                         ('msrd_umd.py',['-f','msrd.umd.dat','-c','Si','-a','O','-w','120','-p'])],truth=[t_msrd],
          about='synthetic SiO4 and Si2O7 turning, drifting and vibrating in a deforming triclinic cell, with a bridged gap and a broken life : MSRD of the bonds (lab and body frames, bridging and non-bridging) and static values exact ; the plot (-p) written'),
+    Case('syn_sites',[],[('@synthetic.py',['sites']),('sites_umd.py',['-f','sites_diamond.umd.dat','-m','H','-t','N','-w','25','-p']),
+                         ('sites_umd.py',['-f','sites_fcc.umd.dat','-m','H','-k','void']),
+                         ('sites_umd.py',['-f','sites_oxide.umd.dat','-m','H','-t','Al','-k','atom','-l','O'])],truth=[t_sites],
+         about='synthetic H jumping in the bonds of diamond with an N, in the voids of fcc Pd, on the O of MgO with an Al, the crystals vibrating and drifting in a changing cell, with false visits : jumps, escapes, time per shell exact, coupling with the size of the bonds'),
     Case('syn_msd',[],[('@synthetic.py',['randomwalk']),('msd_umd.py',['-f','randomwalk.umd.dat','-a','tensor'])],truth=[t_randomwalk],
          about='synthetic random walks, isotropic and anisotropic : D, D tensor, principal values and directions'),
     Case('syn_vacf',[],[('@synthetic.py',['ou']),('vibrations_umd.py',['-f','ou.umd.dat']),('msd_umd.py',['-f','ou.umd.dat'])],

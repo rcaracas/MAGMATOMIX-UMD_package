@@ -55,6 +55,10 @@
 #   twophase    two condensed phases of the same number density, Fe (x < 20 A) and Si-O (x > 20 A), 3 O dissolved in the Fe and 3 Fe in the
 #               Si-O, 40 He jumping between their depths (A -> B 0.02 per step, back 0.06) : rates, stays, D = 3, K and D_mass exact from the
 #               zone contents, the dissolved atoms in their host (exchange_umd.py -c Fe -t 0) ; without -c everything condensed
+#   sites       interstitial atoms jumping between the sites of vibrating, drifting crystals of changing cell (sites_umd.py), with false visits
+#               shorter than the shortest stay : sites_diamond (3 H in the bonds of 63 C + 1 N, longer stays at N ; the bond that holds an H is
+#               stretched, and opens 7 fs before the jumps at N), sites_fcc (2 H in the tetrahedral and octahedral voids of 32 Pd), sites_oxide
+#               (2 H on the O of rocksalt MgO with one Al) ; the truth : the stays as designed, the sizes of the bonds by brute force
 #   msrd        SiO4 and Si2O7 (corner-sharing, Si-O-Si 140 deg) turning, drifting and vibrating in a triclinic cell deformed at every snapshot,
 #               a gap of 10 snapshots (bridged) and one of 100 (two lives) : the MSRD of every bond, lab and body frames, bridging and
 #               non-bridging, and the static values, computed by brute force (body frame by Horn's quaternions) (msrd_umd.py -c Si -a O -w 120)
@@ -87,7 +91,7 @@ import numpy as np
 
 KB = 8.617333262e-5                 #eV/K
 AMU_A2FS2 = 103.642696562           #amu A^2/fs^2 in eV (1.66053906660e-27 kg * 1e-10 m^2 / 1e-30 s^2 / 1.602176634e-19 J)
-MASS = {'H':1.008,'He':4.0026,'Fe':55.845,'Ni':58.693,'C':12.011,'O':15.999,'Si':28.085,'Cu':63.546,'Ar':39.948,'Ne':20.180,'Kr':83.798,'Xe':131.293}
+MASS = {'H':1.008,'He':4.0026,'Fe':55.845,'Ni':58.693,'C':12.011,'O':15.999,'Si':28.085,'Cu':63.546,'Ar':39.948,'Ne':20.180,'Kr':83.798,'Xe':131.293,'N':14.007,'Mg':24.305,'Al':26.982,'Pd':106.42}
 NAVOGADRO = 6.02214076e23
 EV = 1.602176634e-19
 HPLANCK = 6.62607015e-34
@@ -1627,8 +1631,195 @@ def msrd(rng):#SiO4 (6) and Si2O7 (3 : 6 SiO4 sharing one O each pair) turning (
     write_truth('msrd',truth)
 
 
+def site_path(rng,nsnap,neighbours,start,stay,visit):#A path over sites : the stays [site, first snapshot], each at least 50 snapshots long, the next
+    #site one of neighbours[site] ; and the site at every snapshot, with visits of 5 snapshots to a neighbour and back (probability visit per stay), in
+    #the middle of the stay, at least 20 snapshots from its ends
+    stays, where, t, s = [], np.zeros(nsnap,dtype=int), 0, start
+    while t < nsnap:
+        n = 50+int(rng.geometric(1.0/stay(s)))
+        if nsnap-t-n < 50:
+            n = nsnap-t
+        stays.append([s,t])
+        where[t:t+n] = s
+        if rng.random() < visit:
+            a = t+int(rng.integers(20,n-25+1))
+            where[a:a+5] = rng.choice(neighbours[s])
+        t += n
+        s = int(rng.choice(neighbours[s]))
+    return stays, where
+
+
+def shells_by_walk(neighbours,seeds):#number of steps from the seeds to every site
+    shell = [0 if s in seeds else None for s in range(len(neighbours))]
+    layer, k = list(seeds), 0
+    while layer:
+        k += 1
+        new = []
+        for s in layer:
+            for n in neighbours[s]:
+                if shell[n] is None:
+                    shell[n] = k
+                    new.append(n)
+        layer = new
+    return shell
+
+
+def sites(rng):
+    truth = {}
+    T = 1500.0
+    def crystal(t,base,nsnap):#the cell and the drift of the crystal at the snapshot t : the crystal crosses the whole cell during the run
+        f = 1.0+0.01*math.sin(2*math.pi*t/211.0)
+        return base @ np.diag([f,1.0/f,1.0+0.005*math.sin(2*math.pi*t/97.0)]), np.array([1.3,-0.8,0.45])*t/nsnap
+    def motion(n,natom,mass):#velocities, and forces of vibrations of period 10 fs : |a| = omega |v| exactly
+        v = rng.normal(0,0.01,(natom,3))
+        return v, np.roll(v,1,axis=1)*(2*math.pi/10.0)*mass[:,None]*AMU_A2FS2
+    def record(name,stays,shell,nsnap,extra):#what the stays as designed imply
+        out = {'jumps':sum(len(p)-1 for p in stays)}
+        time = {}
+        esc = cap = 0
+        for p in stays:
+            for k,(s,t) in enumerate(p):
+                end = p[k+1][1] if k+1 < len(p) else nsnap
+                time[shell[s]] = time.get(shell[s],0)+end-t
+                if k and shell[s] != 0 and shell[p[k-1][0]] == 0:
+                    esc += 1
+                if k and shell[s] == 0 and shell[p[k-1][0]] != 0:
+                    cap += 1
+        out['occupation'] = {str(k):v/(nsnap*len(stays)) for k,v in sorted(time.items())}
+        out['escapes'], out['captures'] = esc, cap
+        out['first_jumps'] = [[a,p[k+1][1]] for a,p in enumerate(stays) for k in range(min(5,len(p)-1))]
+        truth[name] = dict(out,**extra)
+
+    #1. H in the bonds of diamond, N the trap
+    nsnap, a = 3000, 3.60
+    base = np.diag([2*a]*3) @ np.array([[1.0,0.02,0.0],[0.0,1.0,0.03],[0.01,0.0,1.0]])
+    fcc4 = np.array([[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0]])
+    x0 = np.array([(np.array([i,j,k])+f+b)/2 for i in range(2) for j in range(2) for k in range(2) for f in fcc4 for b in (np.zeros(3),np.full(3,.25))])
+    trapatom = 63                                                              #C first, then N, then H : the last site of the lattice is N
+    bonds = []
+    for i in range(64):
+        for j in range(i+1,64):
+            d = x0[j]-x0[i]
+            s = -np.round(d)
+            if np.linalg.norm((d+s) @ base) < 1.8:
+                bonds.append((i,j,s))
+    assert len(bonds) == 128
+    neigh = [[k for k,c in enumerate(bonds) if k != m and {c[0],c[1]} & {b[0],b[1]}] for m,b in enumerate(bonds)]
+    seeds = [k for k,b in enumerate(bonds) if trapatom in b[:2]]
+    shell = shells_by_walk(neigh,seeds)
+    stay = lambda s: 150.0 if shell[s] == 0 else 30.0
+    def towards(s):#biased to the trap, so that it is visited often
+        return neigh[s]+[n for n in neigh[s] if shell[n] < shell[s]]*3+([n for n in neigh[s] if shell[n] == 0]*4 if shell[s] == 0 else [])
+    paths = [site_path(rng,nsnap,[towards(s) for s in range(128)],st,stay,0.5) for st in (seeds[0],[k for k in range(128) if shell[k] == 2][0],[k for k in range(128) if shell[k] == 3][0])]
+    opened = []                                                                #the bond that each H stretches : its stay, 7 snapshots ahead at the jumps from a bond of N to another
+    for p,_ in paths:
+        o = np.zeros(nsnap,dtype=int)
+        for k,(s,t) in enumerate(p):
+            early = 7 if k and shell[s] == 0 and shell[p[k-1][0]] == 0 else 0
+            o[t-early:] = s
+        opened.append(o)
+    umd = UMD('sites_diamond.umd.dat',['C','N','H'],[63,1,3])
+    X = np.zeros((nsnap,67,3))
+    cells = []
+    for t in range(nsnap):
+        cell, shift = crystal(t,base,nsnap)
+        inv = np.linalg.inv(cell)
+        u = rng.normal(0,0.02,(64,3)) @ inv
+        for o in opened:
+            i, j, s = bonds[o[t]]
+            v = x0[j]+s-x0[i]
+            push = 0.5*(2.15/np.linalg.norm(v @ cell)-1.0)*v
+            u[i] -= push
+            u[j] += push
+        x = x0+u
+        h = []
+        for _,w in paths:
+            i, j, s = bonds[w[t]]
+            h.append(0.5*(x[i]+x[j]+s)+rng.normal(0,0.04,3) @ inv)
+        X[t] = np.vstack([x,h])
+        cells.append(cell)
+        v, f = motion(t,67,umd.masses)
+        full = (X[t]+shift) @ cell
+        umd.snapshot(float(t+1),1.0,cell,full,full,v,f,{'Temperature':T})
+    umd.close()
+    #the size of the bonds of N, by brute force : with the H, the largest of them, the mutual information
+    size = np.zeros((nsnap,4))
+    for k,m in enumerate(seeds):
+        i, j, s = bonds[m]
+        for t in range(nsnap):
+            size[t,k] = np.linalg.norm((X[t,j]+s-X[t,i]) @ cells[t])
+    joint = np.zeros((4,4))
+    held = []
+    for t in range(nsnap):
+        inside = []
+        for p,w in paths:
+            now = [s for s,t0 in p if t0 <= t][-1]
+            if now in seeds and w[t] in seeds:
+                inside.append(seeds.index(w[t]))
+        if len(inside) == 1:
+            joint[inside[0],int(np.argmax(size[t]))] += 1
+            held.append(size[t,inside[0]])
+    P = joint/joint.sum()
+    info = sum(P[i,j]*math.log2(P[i,j]/(P[i].sum()*P[:,j].sum())) for i in range(4) for j in range(4) if P[i,j] > 0)
+    record('diamond',[p for p,_ in paths],shell,nsnap,{'sites':128,'shells':[shell.count(k) for k in range(max(shell)+1)],'trap_site_with_the_atom_(A)':float(np.mean(held)),
+            'atom_in_the_largest_site':float(np.trace(P)),'mutual_information_(bits)':info,'largest_site_changes_after_the_jump_(fs)':-7.0,'T':T})
+
+    #2. H in the voids of fcc : octahedral at the middle of the edges and at the centre, tetrahedral at the quarters of the diagonals
+    nsnap, a = 2000, 3.90
+    base = np.diag([2*a]*3) @ np.array([[1.0,0.01,0.0],[0.0,1.0,0.0],[0.0,-0.01,1.0]])
+    x0 = np.array([(np.array([i,j,k])+f)/2 for i in range(2) for j in range(2) for k in range(2) for f in fcc4])
+    octa = np.array([(np.array([i,j,k])+f+np.array([.5,0,0]))/2 for i in range(2) for j in range(2) for k in range(2) for f in fcc4])
+    tetra = np.array([(np.array([i,j,k])+np.array(q))/2 for i in range(2) for j in range(2) for k in range(2) for q in [(x,y,z) for x in (.25,.75) for y in (.25,.75) for z in (.25,.75)]])
+    holes = np.vstack([tetra,octa])
+    kind = [4]*64+[6]*32
+    d = holes[:,None]-holes[None]
+    d = np.linalg.norm((d-np.round(d)) @ base,axis=2)
+    neigh = [[n for n in range(96) if kind[n] != kind[s] and d[s,n] < 0.5*a] for s in range(96)]
+    assert all(len(n) == (4 if k == 4 else 8) for n,k in zip(neigh,kind))
+    paths = [site_path(rng,nsnap,neigh,st,lambda s: 60.0 if kind[s] == 6 else 15.0,0.5) for st in (70,3)]
+    umd = UMD('sites_fcc.umd.dat',['Pd','H'],[32,2])
+    for t in range(nsnap):
+        cell, shift = crystal(t,base,nsnap)
+        inv = np.linalg.inv(cell)
+        x = np.vstack([x0+rng.normal(0,0.03,(32,3)) @ inv]+[holes[w[t]]+rng.normal(0,0.05,(1,3)) @ inv for _,w in paths])
+        v, f = motion(t,34,umd.masses)
+        full = (x+shift) @ cell
+        umd.snapshot(float(t+1),1.0,cell,full,full,v,f,{'Temperature':T})
+    umd.close()
+    record('fcc',[p for p,_ in paths],kind,nsnap,{'sites':96})
+
+    #3. H bonded to the O of MgO, one Mg replaced by Al, which is not a vertex of the sites
+    nsnap, a = 2000, 4.20
+    base = np.diag([2*a]*3)
+    mg = np.array([(np.array([i,j,k])+f)/2 for i in range(2) for j in range(2) for k in range(2) for f in fcc4])
+    ox = mg+np.array([.25,0,0])
+    d = ox[:,None]-ox[None]
+    d = np.linalg.norm((d-np.round(d)) @ base,axis=2)
+    neigh = [[n for n in range(32) if n != s and d[s,n] < 0.8*a] for s in range(32)]
+    r = ox-mg[31]
+    seeds = [int(s) for s in np.flatnonzero(np.linalg.norm((r-np.round(r)) @ base,axis=1) < 0.6*a)]
+    assert len(seeds) == 6 and all(len(n) == 12 for n in neigh)
+    shell = shells_by_walk(neigh,seeds)
+    paths = [site_path(rng,nsnap,neigh,st,lambda s: 60.0 if shell[s] == 0 else 20.0,0.5) for st in (seeds[0],[s for s in range(32) if shell[s] == 1][0])]
+    umd = UMD('sites_oxide.umd.dat',['Mg','Al','O','H'],[31,1,32,2])
+    for t in range(nsnap):
+        cell, shift = crystal(t,base,nsnap)
+        inv = np.linalg.inv(cell)
+        x = np.vstack([mg,ox])+rng.normal(0,0.04,(64,3)) @ inv
+        h = []
+        for _,w in paths:
+            e = rng.normal(size=3)
+            h.append(x[32+w[t]]+(0.98*e/np.linalg.norm(e)) @ inv)
+        v, f = motion(t,66,umd.masses)
+        full = (np.vstack([x,h])+shift) @ cell
+        umd.snapshot(float(t+1),1.0,cell,full,full,v,f,{'Temperature':T})
+    umd.close()
+    record('oxide',[p for p,_ in paths],shell,nsnap,{'sites':32,'shells':[shell.count(k) for k in range(max(shell)+1)],'distance_to_the_vertices_out_of_the_trap_(A)':0.98})
+    write_truth('sites',truth)
+
+
 KINDS = {'idealgas':idealgas,'fcc':fcc,'water':water,'randomwalk':randomwalk,'ou':ou,'oscillators':oscillators,'stress':stress,'ti':ti,
-         'faults':faults,'rotors':rotors,'rotors2pt':rotors2pt,'composition':composition,'idealgas_gz':idealgas_gz,'alloy':alloy,'blink':blink,'exchange':exchange,'persist':persist,'bubbles':bubbles,'degassing':degassing,'interface':interface,'molecules':molecules,'twophase':twophase,'msrd':msrd,'castep':castep,'abinit':abinit,'vasp':vasp}
+         'faults':faults,'rotors':rotors,'rotors2pt':rotors2pt,'composition':composition,'idealgas_gz':idealgas_gz,'alloy':alloy,'blink':blink,'exchange':exchange,'persist':persist,'bubbles':bubbles,'degassing':degassing,'interface':interface,'molecules':molecules,'twophase':twophase,'msrd':msrd,'sites':sites,'castep':castep,'abinit':abinit,'vasp':vasp}
 
 if __name__ == '__main__':
     if len(sys.argv) < 2 or sys.argv[1] not in KINDS:

@@ -97,6 +97,7 @@ composition_umd.py              compositional fluctuations: atoms counted in a g
 msd_umd.py                      mean square displacements, diffusion coefficients and tensor
 msd_clusters_umd.py             (advanced) mean square displacements of chemical species
 msrd_umd.py                     (advanced) mean square relative displacements of the bonds of coordination polyhedra (SiO4, MgO6...): along and across each bond, in the frame of the cell and of the polyhedron; static EXAFS values
+sites_umd.py                    (advanced) interstitial atoms in solids (H in diamond, metals, oxides): sites visited, stays and jumps, trapping by an impurity (residence time, free energy), coupling with the lattice
 analyze_msd.py                  diffusion coefficients from MSD files
 analyze_msd_clusters.py         (advanced) diffusion coefficients of chemical species
 viscosity_umd.py                shear viscosity (Green-Kubo)
@@ -337,3 +338,5 @@ v 3.5.7, December 2026 - the fit of the MSD starts at the end of the cage regime
 
 Since v 3.5.7 (not yet released):
 - VaspParser.py: its errors end with the exit code 1, so that a batch conversion counts the file as failed: the OUTCAR does not exist, no time step (POTIM) before the first ionic step, a run with other atoms than the first one. The exit code was 0, as for a complete run
+- sites_umd.py (new, advanced): the interstitial atoms of a solid (-m H). The sites are built on the mean lattice: the middle of the bonds (-k bond, default), the lattice atoms (-k atom) or the voids between them (-k void, tetrahedral, octahedral); they follow the vibrations of the lattice at each snapshot, in any cell, also a changing one. A site counts when the atom stays there for a shortest time (-d, default two periods of its vibration); the number of jumps against this time is written, with a warning when it is not on its plateau. With a trap (-t N): fraction of the time, escapes and captures, residence time, free energy of the sites per shell around the trap, with errors from the number of events; the size of the sites with and without the atom, and in the trap whether the atom is in the largest site (mutual information), before and after the jumps. The script stops when the lattice diffuses. Output in the folder <base>.sites.<kind>.<mobile>-<trap>
+- validation/: case syn_sites (synthetic H in the bonds of diamond with an N, in the voids of Pd, on the O of MgO with an Al: jumps, escapes and time per shell exact)

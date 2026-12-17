@@ -1,0 +1,99 @@
+{
+ "about": "synthetic H jumping in the bonds of diamond with an N, in the voids of fcc Pd, on the O of MgO with an Al, the crystals vibrating and drifting in a changing cell, with false visits : jumps, escapes, time per shell exact, coupling with the size of the bonds",
+ "environment": {
+  "commit": "3.5.7-1-g2f944e2-dirty",
+  "python": "3.14.2",
+  "numpy": "2.4.1",
+  "scipy": "1.17.0",
+  "platform": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+  "cpus": 16
+ },
+ "commands": [
+  {
+   "command": "@synthetic.py sites",
+   "code": 0,
+   "time": 3.54
+  },
+  {
+   "command": "sites_umd.py -f sites_diamond.umd.dat -m H -t N -w 25 -p",
+   "code": 0,
+   "time": 3.1
+  },
+  {
+   "command": "sites_umd.py -f sites_fcc.umd.dat -m H -k void",
+   "code": 0,
+   "time": 2.19
+  },
+  {
+   "command": "sites_umd.py -f sites_oxide.umd.dat -m H -t Al -k atom -l O",
+   "code": 0,
+   "time": 2.73
+  }
+ ],
+ "numbers": {
+  "sites diamond : sites": 128.0,
+  "sites diamond : jumps": 61.0,
+  "sites diamond : time in the shell 0": 0.862556,
+  "sites diamond : time in the shell 1": 0.078,
+  "sites diamond : time in the shell 2": 0.0338889,
+  "sites diamond : time in the shell 3": 0.0255556,
+  "sites diamond : sites of the shell 0": 4.0,
+  "sites diamond : sites of the shell 1": 12.0,
+  "sites diamond : sites of the shell 2": 36.0,
+  "sites diamond : sites of the shell 3": 60.0,
+  "sites diamond : sites of the shell 4": 12.0,
+  "sites diamond : sites of the shell 5": 4.0,
+  "sites diamond : escapes": 5.0,
+  "sites diamond : captures": 7.0,
+  "sites diamond : trap_site_with_the_atom_(A)": 2.08744,
+  "sites diamond : atom_in_the_largest_site": 0.900262,
+  "sites diamond : mutual_information_(bits)": 0.954389,
+  "sites diamond : largest_site_changes_after_the_jump_(fs)": -7.0,
+  "sites diamond : first jumps found at their snapshot": 15,
+  "sites fcc : sites": 96.0,
+  "sites fcc : jumps": 45.0,
+  "sites fcc : time in the voids of 4": 0.3625,
+  "sites fcc : time in the voids of 6": 0.6375,
+  "sites fcc : first jumps found at their snapshot": 10,
+  "sites oxide : sites": 32.0,
+  "sites oxide : jumps": 51.0,
+  "sites oxide : time in the shell 0": 0.18975,
+  "sites oxide : time in the shell 1": 0.538,
+  "sites oxide : time in the shell 2": 0.27225,
+  "sites oxide : sites of the shell 0": 6.0,
+  "sites oxide : sites of the shell 1": 20.0,
+  "sites oxide : sites of the shell 2": 6.0,
+  "sites oxide : escapes": 6.0,
+  "sites oxide : captures": 5.0,
+  "sites oxide : distance_to_the_vertices_out_of_the_trap_(A)": 0.98,
+  "sites oxide : first jumps found at their snapshot": 10
+ },
+ "files": {
+  "sites_diamond.umd.dat": "2b814d77d585da71d920aa92e83633e69b94a32a396d7f1477816fcf2a12b696",
+  "sites_oxide.umd.dat": "cd17d7835a0af35e21ac4dc3554b2406f40694489ea89c3d28116eb84e8aee84",
+  "sites_fcc.umd.dat": "680429a497bb56144f5364bbeeb827e964f2f8f0347d6914b14de4561e39ae3a",
+  "sites.truth.json": "1f890848eadbbb433d4255ca5200c0dcb140595d9a78ca55f56cbeaaa66948f4",
+  "sites_fcc.sites.void.H/sites.dat": "b6b15125c93a39db3ad2cc4162cdb8bc532891d4f4ae1507d2f2db584ce9ca39",
+  "sites_fcc.sites.void.H/stays.dat": "89debbd485b9e5fcfaedfde54539be95623492365402877002698a9ccb2e171c",
+  "sites_fcc.sites.void.H/persistence.dat": "4cdcf2a1186874e012a2558576eb85ade87a96edc28d5cf3de9e7e5d3a406dd9",
+  "sites_fcc.sites.void.H/shells.dat": "3c4f055561471fbd0215d5e2876419628f705cbc73f2df9abb253298d63fad81",
+  "sites_fcc.sites.void.H/jumps.dat": "ae05c4cf06e0cb8133cc1c9a29ab65d97101d2bcdbe74bd716a5eee92d5573b8",
+  "sites_fcc.sites.void.H/summary.dat": "edbc51f3751b64708e8826fcc8661662d34148612c1be39c38ff15c58371b0b1",
+  "sites_diamond.sites.bond.H-N/sites.pdf": "not compared",
+  "sites_diamond.sites.bond.H-N/periods.dat": "c3f93cb8c2f830735cca5de3d5561f7ff8b2f8bc48842f521570d388a3aaf72f",
+  "sites_diamond.sites.bond.H-N/sites.dat": "50ce2edbfbb6577fc9fae738f15c75621522d75805248a6f9741d50cbd904f1f",
+  "sites_diamond.sites.bond.H-N/around_jumps.dat": "17ab94571374800cac824754d78685aa82953888cbc4734717624fb7de5fdee1",
+  "sites_diamond.sites.bond.H-N/stays.dat": "5cc66bfb150306c93e3025bee547f49c85803bad847f7060e52ff94342b88c68",
+  "sites_diamond.sites.bond.H-N/persistence.dat": "75b9c82c3e004e0783f752ae5d730a1d0cd601a3c7b0c7d1d33c9005b30952be",
+  "sites_diamond.sites.bond.H-N/shells.dat": "1b210e8635bfab58f2b3d684cd45d00e25e67bd6a9c7d15e1c66e56124904cef",
+  "sites_diamond.sites.bond.H-N/jumps.dat": "cc27324ae93f3bbc8cd8f91cd097b5d1def954a62f7688dcaad90c6d204a06b9",
+  "sites_diamond.sites.bond.H-N/summary.dat": "cd14a2944e0da63da508cef48b05a6f1d76eb5f1eabc24f6087f5a4a13e6ba79",
+  "sites_oxide.sites.atom.H-Al/periods.dat": "3bac7397e429581f200c3c5b1372992e84fd90987c298bda22305cce283559c8",
+  "sites_oxide.sites.atom.H-Al/sites.dat": "7bd4ecb2fa2e7a53f02d2fc91538e7bb8408438ffbc0128fe87751a629cb5df8",
+  "sites_oxide.sites.atom.H-Al/stays.dat": "fb2f39738c854ca3b4de4187e84fee6a60e689037ec506d9d0a989aa5f2f9cad",
+  "sites_oxide.sites.atom.H-Al/persistence.dat": "8b7dcac86e2e8a566497f2dc1648c874d2e544bd2c30038a2265921ad12a7ca9",
+  "sites_oxide.sites.atom.H-Al/shells.dat": "01990434cc6acebb3647e3e57736cc97522a0e004b7d32f2d1e7ea1bf9cc2655",
+  "sites_oxide.sites.atom.H-Al/jumps.dat": "1e58c6e8735fcc8e5f852c0377b16f8dc58ca785ea9518bdd3b39cf76fde3031",
+  "sites_oxide.sites.atom.H-Al/summary.dat": "e5b9c740537414d206159c84facfe43684025f791c3578eecd5fd42a798de143"
+ }
+}

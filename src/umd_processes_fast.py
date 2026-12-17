@@ -575,9 +575,11 @@ RUN_OUTPUTS = [r'\.check\.dat', r'\.overlap\.dat',                              
 DEEPMD_FILES = [r'type\.raw', r'type_map\.raw', r'set\.\d{3}/(?:box|coord|energy|force|virial)\.npy']
 COMP_FILES = [r'(?:summary|dist|density|voids|time|fluctuations|episodes|exchange|exchange_atoms|fluxes|regions|subcells)\.dat', r'subcell_\d+_\d+_\d+\.dat']
 EXCHANGE_FILES = [r'(?:summary|stays|atoms|fluxes|states|interface|paths|gas|pressure|molecules)\.dat']   #exchange_umd.py
+SITES_FILES = [r'(?:summary|shells|sites|stays|jumps|persistence|periods|around_jumps)\.dat', r'sites\.pdf']       #sites_umd.py
 RUN_FOLDERS = [(r'(?:\.\d+)?\.deepmd',DEEPMD_FILES),                             #umd2out.py : <base>.deepmd and the files it writes inside
                (r'\.comp\.\d+x\d+x\d+',COMP_FILES),                                 #composition_umd.py : <base>.comp.<grid>
-               (r'\.exchange(?:\.clusters|\.(?:[A-Z][a-z]?)+)?',EXCHANGE_FILES)]   #exchange_umd.py : <base>.exchange, .clusters, .<elements of A> (-c)
+               (r'\.exchange(?:\.clusters|\.(?:[A-Z][a-z]?)+)?',EXCHANGE_FILES),   #exchange_umd.py : <base>.exchange, .clusters, .<elements of A> (-c)
+               (r'\.sites\.(?:bond|atom|void)\.(?:[A-Z][a-z]?)+(?:-(?:[A-Z][a-z]?)+)?',SITES_FILES)]   #sites_umd.py : <base>.sites.<kind>.<mobile>-<trap>
 FOLDER_OUTPUTS = [r'gofrs_summary\.txt',                                   #analyze_gofr.py
                   r'diffusivities\.txt', r'diffusivities_clusters\.txt',  #analyze_msd.py, analyze_msd_clusters.py
                   r'fullthermo\.dat',                                      #averages.py -a

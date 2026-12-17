@@ -305,7 +305,7 @@ def main(argv):
             print('The workflow runs the basic analyses. The advanced ones, specific to some systems, are run by hand (dashed in the flowchart) :')
             print('     speciation_and_angles.py -r 0 (polymerization, molecules), msd_clusters_umd.py and analyze_msd_clusters.py (diffusion of')
             print('     the species : most coordination species live less than the time to reach the diffusive regime), rotations_umd.py,')
-            print('     msrd_umd.py, exchange_umd.py -P and stat-concentrate.py (liquid / vapor).')
+            print('     msrd_umd.py, sites_umd.py (interstitial atoms in solids), exchange_umd.py -P and stat-concentrate.py (liquid / vapor).')
             print('check_umd.py always runs first ; its warnings are listed at the end. The workflow continues after a warning : read them.')
             print('-i : snapshots skipped at the beginning (equilibration), passed to all the scripts reading the UMD file. Default 0.')
             print('-s : one snapshot out of s is used by check_umd.py (checks of the atoms), gofr_umd.py, bonding_umd.py (hence the speciation)')

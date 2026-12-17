@@ -115,6 +115,10 @@ code { font-family:Menlo, Consolas, monospace; font-size:8.3pt; white-space:nowr
 <span class="cmd">msrd_umd.py -f run.umd.dat -b &lt;base&gt;.bonding.dat -c Si -a O -x 4 -g 50 -w window -v -p</span>
 <span class="io"><b>out:</b> <code>&lt;base&gt;.SiO4.msrd.time.dat</code> (MSRD(t), lab and body), <code>.msrd.dat</code> (summary), with <code>-p</code> <code>.msrd.pdf</code> (the plot of <code>-v</code>)</span></div>
 
+<div class="card"><span class="name">sites_umd.py</span><span class="adv">advanced</span> <span class="what">&mdash; interstitial atoms in a solid (H in diamond, metals, oxides): the sites they visit (middle of the bonds, lattice atoms, voids), their stays and jumps, their trapping by an impurity (residence time, free energy per shell), the opening of the lattice around them.</span>
+<span class="cmd">sites_umd.py -f run.umd.dat -m H -t N -k bond|atom|void -l O -b length -d shortest_stay_fs -v -p</span>
+<span class="io"><b>out:</b> folder <code>&lt;base&gt;.sites.bond.H-N/</code>: <code>summary.dat</code>, <code>shells.dat</code>, <code>sites.dat</code>, <code>stays.dat</code>, <code>jumps.dat</code>, <code>periods.dat</code>, <code>persistence.dat</code></span></div>
+
 <div class="card"><span class="name">analyze_msd.py</span> <span class="what">&mdash; refits the D of all the MSD files below the folder, by default with the windows of msd_umd.py, or another one; -v: plots, two clicks set the fit window.</span>
 <span class="cmd">analyze_msd.py -s start_fs -e end_fs -v</span>
 <span class="io"><b>out:</b> <code>diffusivities.txt</code> per folder (D, error, R&sup2;, alpha, fit window)</span></div>

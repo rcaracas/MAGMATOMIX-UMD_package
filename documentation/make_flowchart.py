@@ -2,7 +2,7 @@
 #UMD flowchart as an SVG with editable text, in the style of Figure-umd-flowchart.ai (2021) : python3 make_flowchart.py umd-flowchart.svg
 import sys, math
 
-W, H = 1381, 1520
+W, H = 1381, 1620
 PURPLE, MAGENTA, BLACK, BROWN = '#782F9A', '#ED127B', '#231F20', '#6F4324'
 FONT = "Helvetica, 'Helvetica Neue', Arial, sans-serif"
 CMDFONT = "'Myriad Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif"
@@ -116,7 +116,8 @@ line([(640,204),(640,400+DY)])
 line([(540,204),(540,690+DY),(563,690+DY)])
 line([(528,204),(528,1194+DY),(563,1194+DY)])
 line([(528,1094+DY),(563,1094+DY)])
-line([(528,1194+DY),(528,1294+DY),(563,1294+DY)],dashed=True)               #msrd_umd.py : advanced
+line([(528,1194+DY),(528,1294+DY),(563,1294+DY)],dashed=True)               #msrd_umd.py, sites_umd.py : advanced
+line([(528,1294+DY),(528,1394+DY),(563,1394+DY)],dashed=True)
 line([(680,196),(1030,370+DY)])
 line([(680,188),(1340,280),(1340,592+DY),(1148,592+DY)])
 out.append('<g transform="translate(0,%g)">' % DY)
@@ -196,6 +197,11 @@ cmd(565,1258,'msrd_umd.py -f -b -c -a -x -v -p',size=16)
 msrd = box(565,1268,150,52,'.msrd.',19,dashed=True)
 gray(717,1294,770,1294)
 prop(776,1282,['RELATIVE','DISPLACEMENTS','OF BONDS (MSRD)'],size=16.5)
+#interstitial atoms of a solid
+cmd(565,1358,'sites_umd.py -f -m -t -k -l -d -v -p',size=16)
+sit = box(565,1368,150,52,'.sites.',19,dashed=True)
+gray(717,1394,770,1394)
+prop(776,1382,['INTERSTITIAL','ATOMS, JUMPS,','TRAPPING'],size=16.5)
 
 #---------------------------------------------------------------- thermodynamic
 cmd(1030,330,['averages.py -f -p -a'])
