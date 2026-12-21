@@ -1,7 +1,7 @@
 {
  "about": "ABINIT history file parsed, then the workflow",
  "environment": {
-  "commit": "3.5.8-dirty",
+  "commit": "3.5.9-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,12 +12,12 @@
   {
    "command": "AbinitParser.py -f abinit-td_dynamics_100steps_HIST.nc -e 3000",
    "code": 0,
-   "time": 0.53
+   "time": 0.51
   },
   {
    "command": "umd_workflow.py -f abinit-td_dynamics_100steps_HIST.nc.umd.dat",
    "code": 0,
-   "time": 5.46
+   "time": 5.5
   }
  ],
  "numbers": {
@@ -76,7 +76,7 @@
   "abinit-td_dynamics_100steps_HIST.nc.visc.dat": "58b9637af60c581ffaa6af7e7a3fb6117cb136eb2bec47a01e4772da8a68c1f1",
   "abinit-td_dynamics_100steps_HIST.nc.vibr.err.dat": "7f9246f3810b841b120d6fd15a81d56442941f55fba4d953b61b4d3e995f5481",
   "abinit-td_dynamics_100steps_HIST.nc.msd.blocks.dat": "4da368cde45fcc61a9b48087b42eaa89a91bfefbe1758aa7581751d03c87c0b2",
-  "abinit-td_dynamics_100steps_HIST.nc.2pt.dat": "1232074d75a28bcb8c64be6887bd645df1d6b39646a209fc91cd5a7c60cb5f4d",
+  "abinit-td_dynamics_100steps_HIST.nc.2pt.dat": "0783c82254b4b5596dff1e4ccf088470dd09e26737f727087a2ebbd33c01172a",
   "fullthermo.dat": "43c124242eaf526a094c61a3f36b823d46ff6a7244ac5432a06477b061e666d2",
   "abinit-td_dynamics_100steps_HIST.nc.diffusion.dat": "70bb79d5a04954e638eb26f22b2e57dc21dc4b1b6d4dc69549ade9c5d8a082ba",
   "gofrs_summary.txt": "a63bde7bf030a26e004734dd7b09fedd0db8dc34830695a4aac3517987b7e3fd",

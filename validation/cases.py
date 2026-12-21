@@ -753,9 +753,18 @@ def t_oscillators(folder,outs):
     return out
 
 
-def t_mixture2pt(folder,outs):#vdos_thermo.py, 2PT of a mixture (fluorite lattice, Ornstein-Uhlenbeck velocities) : the volumes of the atoms must be
+def t_mixture2pt(folder,outs):
+    return mixture2pt_truth(folder,outs,'gas')
+
+
+def t_mixture2pt_all(folder,outs):
+    return mixture2pt_truth(folder,outs,'all')
+
+
+def mixture2pt_truth(folder,outs,mixing):#vdos_thermo.py, 2PT of a mixture (fluorite lattice, Ornstein-Uhlenbeck velocities) : the volumes of the atoms must be
     #the exact Voronoi cells ; Delta, f, y, the diameter of the hard spheres and S_gas are computed again here from the vDOS, with these volumes
-    #for the density of each element and the whole cell for its gas-like atoms
+    #for the density of each element and, with -M gas, the whole cell for its gas-like atoms (their mixing), with -M all their own volume
+    #and the ideal mixing of all the atoms, - ln(N_El/N) per atom
     import math
     from scipy.optimize import brentq
     t = truth_of(folder,'mixture2pt')
@@ -776,7 +785,8 @@ def t_mixture2pt(folder,outs):#vdos_thermo.py, 2PT of a mixture (fluorite lattic
         f = brentq(lambda f: 2*delta**-4.5*f**7.5-6*delta**-3*f**5-delta**-1.5*f**3.5+6*delta**-1.5*f**2.5+2*f-2,1e-12,1.0)
         y = f**2.5/delta**1.5
         z = (1+y+y*y-y**3)/(1-y)**3
-        shs = 2.5+math.log((2*math.pi*m*kB*T/h**2)**1.5*t['cell']*1e-30/(f*n)*z)+y*(3*y-4)/(1-y)**2
+        gasvolume = t['cell'] if mixing == 'gas' else n*v
+        shs = 2.5+math.log((2*math.pi*m*kB*T/h**2)**1.5*gasvolume*1e-30/(f*n)*z)+y*(3*y-4)/(1-y)**2
         width = math.pi*g[0]/(6*f*n)
         sgas = g[0]/width*math.atan(width*nu[-1])*shs/3/n               #the gas-like Lorentzian integrated up to the last frequency
         row = tab[el]
@@ -786,6 +796,23 @@ def t_mixture2pt(folder,outs):#vdos_thermo.py, 2PT of a mixture (fluorite lattic
                 ('mixture2pt packing fraction of '+el,row['y'],y,1e-6),
                 ('mixture2pt hard-sphere diameter of '+el+' (A)',row['diameter'],(6*y*v/(math.pi*f))**(1/3),1e-6),
                 ('mixture2pt S_gas of '+el+' (kB/atom)',row['S_gas'],sgas,2e-3*sgas)]
+        if mixing == 'gas':#the part of S_gas from the whole cell instead of the volume of the element
+            smix = sgas/shs*math.log(t['cell']/(n*v))
+            out.append(('mixture2pt S_mix of '+el+', -M gas (kB/atom)',row['S_mix'],smix,2e-3*smix))
+        else:
+            smix = -math.log(n/sum(t['counts'].values()))
+            out.append(('mixture2pt S_mix of '+el+', -M all (kB/atom)',row['S_mix'],smix,1e-6))
+            out.append(('mixture2pt S_2PT - S_gas - S_solid of '+el+', -M all (kB/atom)',row['S_2PT']-row['S_gas']-row['S_solid'],smix,1e-5))
+    return out
+
+
+def t_units_voronoi(folder,outs):#rotations_umd.py -V voronoi on the fluorite lattice of mixture2pt : SiO8 units (each O shared by 4 units) of a^3/4,
+    #OSi4 units (each Si shared by 8) of a^3/8, exact ; without the sharing they would be 98.6 and 30.4 A^3
+    t = truth_of(folder,'mixture2pt')
+    out = []
+    for unit, nunits in (('SiO8',t['counts']['Si']),('OSi4',t['counts']['O'])):
+        q = P.table(os.path.join(folder,'mixture2pt.%s.rot.dat' % unit),'quantity',sep='\t')
+        out.append(('%s Voronoi volume of a unit (A3)' % unit,q['volume_per_unit_(A3)']['value'],t['cell']/nunits,1e-9*t['cell']))
     return out
 
 
@@ -1108,8 +1135,8 @@ CASES += [
                               (['-g','50'],['-g','5'],['-g','200'],['-g','5','-m','150'])],truth=[t_rotors],
          about='synthetic rotors : pair correlations of dipoles and of tetrahedra, time correlations of rotational diffusion and of jumps, map entropy, gaps'),
     Case('syn_rotations2pt',[],[('@synthetic.py',['rotors2pt'])]+[('bonding_umd.py',['-f','rotors2pt_'+m+'.umd.dat','-l','1.2']) for m in ('h2o','ch4','oh')]
-                               +[('rotations_umd.py',['-f','rotors2pt_h2o.umd.dat','-c','O','-a','H','-w','300','-t','300','-r','13','-V','bader2pt']),
-                                 ('rotations_umd.py',['-f','rotors2pt_ch4.umd.dat','-c','C','-a','H','-w','300','-t','300','-r','13','-V','C:20,H:5']),
+                               +[('rotations_umd.py',['-f','rotors2pt_h2o.umd.dat','-c','O','-a','H','-w','300','-t','300','-r','13','-V','bader2pt','-M','none']),
+                                 ('rotations_umd.py',['-f','rotors2pt_ch4.umd.dat','-c','C','-a','H','-w','300','-t','300','-r','13','-V','C:20,H:5','-M','none']),
                                  ('rotations_umd.py',['-f','rotors2pt_oh.umd.dat','-c','O','-a','H','-w','300','-t','300','-r','13','-V','25'])],
          truth=[t_rotors2pt],about='synthetic rigid rotors (H2O, CH4, OH) with Ornstein-Uhlenbeck translation and rotation : 2PT entropies, fluidicities, symmetry numbers, Bader volumes'),
     Case('syn_msrd',[],[('@synthetic.py',['msrd']),('bonding_umd.py',['-f','msrd.umd.dat','-l','2.1']),
@@ -1130,6 +1157,13 @@ CASES += [
     Case('syn_2pt',[],[('@synthetic.py',['mixture2pt']),('vibrations_umd.py',['-f','mixture2pt.umd.dat']),
                        ('vdos_thermo.py',['-f','mixture2pt.umd.dat'])],truth=[t_mixture2pt],
          about='synthetic mixture on the fluorite lattice : exact Voronoi volumes of the atoms, 2PT fluidicities, hard-sphere diameters, S_gas'),
+    Case('syn_rotations_voronoi',[],[('@synthetic.py',['mixture2pt']),('bonding_umd.py',['-f','mixture2pt.umd.dat','-l','2.3']),
+                                     ('rotations_umd.py',['-f','mixture2pt.umd.dat','-c','Si','-a','O','-x','8','-V','voronoi','-s','10']),
+                                     ('rotations_umd.py',['-f','mixture2pt.umd.dat','-c','O','-a','Si','-x','4','-V','voronoi','-s','10'])],
+         truth=[t_units_voronoi],about='rotations_umd.py -V voronoi on the fluorite lattice : volumes of SiO8 and OSi4 units sharing their atoms, exact'),
+    Case('syn_2pt_mix',[],[('@synthetic.py',['mixture2pt']),('vibrations_umd.py',['-f','mixture2pt.umd.dat']),
+                           ('vdos_thermo.py',['-f','mixture2pt.umd.dat','-M','all'])],truth=[t_mixture2pt_all],
+         about='the same mixture with vdos_thermo.py -M all : gas-like atoms in the volume of their element, ideal mixing of all the atoms'),
     Case('syn_viscosity',[],[('@synthetic.py',['stress']),('viscosity_umd.py',['-f','stress.umd.dat','-e','250']),
                              ('viscosity_umd.py',['-f','stress.umd.dat','-e','250','-c','offdiag']),
                              ('averages.py',['-f','stress.umd.dat','-l'])],truth=[t_stress],

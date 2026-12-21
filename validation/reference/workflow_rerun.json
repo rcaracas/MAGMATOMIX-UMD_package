@@ -1,7 +1,7 @@
 {
  "about": "the workflow with -i -s -c -a, run again (done before), then -g with other elements (reruns)",
  "environment": {
-  "commit": "3.5.8-dirty",
+  "commit": "3.5.9-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,7 +12,7 @@
   {
    "command": "umd_workflow.py -f pyrolite.a13.T3000K.outcar.umd.dat -i 500 -s 2 -c Si,Al -a O",
    "code": 0,
-   "time": 13.07
+   "time": 13.19
   },
   {
    "command": "umd_workflow.py -f pyrolite.a13.T3000K.outcar.umd.dat -i 500 -s 2 -c Si,Al -a O",
@@ -22,7 +22,7 @@
   {
    "command": "umd_workflow.py -f pyrolite.a13.T3000K.outcar.umd.dat -i 500 -s 2 -g",
    "code": 0,
-   "time": 4.07
+   "time": 4.38
   }
  ],
  "numbers": {
@@ -116,7 +116,7 @@
   "pyrolite.a13.T3000K.outcar.diffusion.dat": "ae8a55ec5d255d5b5143a1a5951179e8f6453736a24cf404bc01d01c89f14eb9",
   "pyrolite.a13.T3000K.outcar.r1.popul.dat": "2603a4b885e1602eabe7d88c64e75780514879eb570dd783c623402707a74435",
   "pyrolite.a13.T3000K.outcar.stress.scf.dat": "5e94af6158d2a98b9cecf3050ceb84c56370033c774a8eb63801a31c01e498bd",
-  "pyrolite.a13.T3000K.outcar.2pt.dat": "2bb03abb4ced55a0aecb0d922f1954634967c359f57fb36b6a78bd1a41b411b0",
+  "pyrolite.a13.T3000K.outcar.2pt.dat": "d9b10d18ee6de0a85d1d3458a73aa81377608a5116adf15cd393a59a65c8b97c",
   "pyrolite.a13.T3000K.outcar.r1.step.dat": "b3fabea3195d6793028f10f2fac283f33af28a26537620a35dc33e8705d461dd",
   "pyrolite.a13.T3000K.outcar.vibr.dat": "0d0b6d75f98ceb93704931d3dd72c882d03a2caedd910d7d4f950d6220e6af40",
   "fullthermo.dat": "c32fe5f2b058faac0e35ba497ee095b254df1dcbbb3bec74d1e0643eab771a50",

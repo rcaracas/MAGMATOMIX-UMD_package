@@ -1,0 +1,52 @@
+{
+ "about": "rotations_umd.py -V voronoi on the fluorite lattice : volumes of SiO8 and OSi4 units sharing their atoms, exact",
+ "environment": {
+  "commit": "3.5.9-dirty",
+  "python": "3.14.2",
+  "numpy": "2.4.1",
+  "scipy": "1.17.0",
+  "platform": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+  "cpus": 16
+ },
+ "commands": [
+  {
+   "command": "@synthetic.py mixture2pt",
+   "code": 0,
+   "time": 2.55
+  },
+  {
+   "command": "bonding_umd.py -f mixture2pt.umd.dat -l 2.3",
+   "code": 0,
+   "time": 0.4
+  },
+  {
+   "command": "rotations_umd.py -f mixture2pt.umd.dat -c Si -a O -x 8 -V voronoi -s 10",
+   "code": 0,
+   "time": 4.28
+  },
+  {
+   "command": "rotations_umd.py -f mixture2pt.umd.dat -c O -a Si -x 4 -V voronoi -s 10",
+   "code": 0,
+   "time": 5.12
+  }
+ ],
+ "numbers": {
+  "SiO8 Voronoi volume of a unit (A3)": 31.25,
+  "OSi4 Voronoi volume of a unit (A3)": 15.625
+ },
+ "files": {
+  "mixture2pt.umd.dat": "d62ad1da6ab3621dd7072c8340ed9d4dea966e4b05c0f91d140f518f8b0c06ee",
+  "mixture2pt.truth.json": "3126ab0fe59080941da7606a20867741367377ec8890dbdd41f0ea797759d0bc",
+  "mixture2pt.OSi4.rot.2pt.dat": "9528bd228565a03486c23978493106f33e8b8758fefb52dab49a73f7e27221cd",
+  "mixture2pt.OSi4.rot.time.dat": "b619d34e7401a0ec4ac526978808517fa3856516cc6815df62638d5ff97a9686",
+  "mixture2pt.SiO8.rot.time.dat": "0bd312ff0bafd6a86c4b2dcf855c4d5d2b76828e6f413b65e02a1ee09986a250",
+  "mixture2pt.SiO8.rot.2pt.dat": "24cb1a069fefcd6297c247767ca4feb152f67f69f9849f07c495148f3040a643",
+  "mixture2pt.SiO8.rot.pair.dat": "330d1880a28a577b68319e9723bfc7d93a7172463b5b0660635d2a55235a33c9",
+  "mixture2pt.OSi4.rot.pair.dat": "0eb256c54bcf98dd82e66529e729ec0d1ca1e46e3507e8a01b64128bc228a7f3",
+  "mixture2pt.OSi4.rot.map.dat": "3ef9fc2482c72841426ed9e4fcc646a931c2f5a8a24de0359a0f13b99127c4b2",
+  "mixture2pt.OSi4.rot.dat": "990212b0dbb869f5779a3e30d4b1e03b3d8b6c70fa3d29e150b0ece260054e49",
+  "mixture2pt.bonding.dat": "f183cffc35f3d749fa82db1667fa25ea8774d5d9a36ddff4dce218bd59ccb29b",
+  "mixture2pt.SiO8.rot.dat": "9da5ff086218826cc60164771ab7eac6c17e4fc5da9461b6b221ef54aeaa9100",
+  "mixture2pt.SiO8.rot.map.dat": "a5f31076d619beee76541e1d0fee8033e53dae089283747e974978d516fa88e3"
+ }
+}

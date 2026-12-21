@@ -86,8 +86,8 @@ code { font-family:Menlo, Consolas, monospace; font-size:8.3pt; white-space:nowr
 <span class="cmd">speciation_and_angles.py -f run.umd.dat -b &lt;base&gt;.bonding.dat -c Si,Mg -a O -r 1 -t 1 -l 1 -m 1</span>
 <span class="io"><b>out:</b> <code>&lt;base&gt;.r1.popul.dat</code>, <code>.r1.stat.dat</code>, <code>.r1.step.dat</code>, <code>.angles.dat</code>, <code>.bondslives.dat</code></span></div>
 
-<div class="card"><span class="name">rotations_umd.py</span><span class="adv">advanced</span> <span class="what">&mdash; orientations of molecular units (H<sub>2</sub>O, NH<sub>3</sub>, CH<sub>4</sub>, OH&hellip;): correlations between units and in time, Kirkwood factor, orientation map; entropy of translation, rotation and internal motions (2PT), unit volume from Bader <code>ACF.dat</code> files.</span>
-<span class="cmd">rotations_umd.py -f run.umd.dat -b &lt;base&gt;.bonding.dat -c O -a H -x 2 -u dipole|bonds -g 50 -r shell -V bader/|O:16.5,H:4.2|25.3 -t T -y 2</span>
+<div class="card"><span class="name">rotations_umd.py</span><span class="adv">advanced</span> <span class="what">&mdash; orientations of molecular units (H<sub>2</sub>O, NH<sub>3</sub>, CH<sub>4</sub>, OH&hellip;): correlations between units and in time, Kirkwood factor, orientation map; entropy of translation, rotation and internal motions (2PT), unit volume from the Voronoi cells of its atoms (units diluted in a melt), the cell, or Bader <code>ACF.dat</code> files.</span>
+<span class="cmd">rotations_umd.py -f run.umd.dat -b &lt;base&gt;.bonding.dat -c O -a H -x 2 -u dipole|bonds -g 50 -r shell -V voronoi|cell|bader/|O:16.5,H:4.2|25.3 -M gas|none -t T -y 2</span>
 <span class="io"><b>out:</b> <code>&lt;base&gt;.OH2.rot.pair.dat</code>, <code>.rot.shell.dat</code>, <code>.rot.time.dat</code>, <code>.rot.map.dat</code>, <code>.rot.2pt.dat</code>, <code>.rot.dat</code></span></div>
 
 <div class="card"><span class="name">composition_umd.py</span> <span class="what">&mdash; sub-cell counts: mixing, alloy segregation, voids, bubbles and droplets in time, gas-melt fluxes and equilibrium, map.</span>
@@ -144,8 +144,8 @@ code { font-family:Menlo, Consolas, monospace; font-size:8.3pt; white-space:nowr
 <span class="cmd">vibrations_umd.py -f run.umd.dat -i skip -t T -w window -n 4 -a cart -v</span>
 <span class="io"><b>out:</b> <code>&lt;base&gt;.vels.scf.dat</code>, <code>.vibr.dat</code>, <code>.vibr.err.dat</code>, <code>.vacf.diffusion.dat</code></span></div>
 
-<div class="card"><span class="name">vdos_thermo.py</span> <span class="what">&mdash; harmonic thermodynamics from the vDOS (ZPE, E, F, S, Cv), quantum corrections, 2PT entropy of liquids; in a mixture, the volume of the atoms of each element from their Voronoi cells (default), equal, or given.</span>
-<span class="cmd">vdos_thermo.py -f run.umd.dat -t 300,1000 -V voronoi|equal|cell|O:15.6,Si:8.8 -R O:1.38,Si:0.26</span>
+<div class="card"><span class="name">vdos_thermo.py</span> <span class="what">&mdash; harmonic thermodynamics from the vDOS (ZPE, E, F, S, Cv), quantum corrections, 2PT entropy of liquids; in a mixture, the volume of the atoms of each element from their Voronoi cells (default), equal, or given; ideal mixing of the gas-like atoms (default), of none, of the cations and anions apart, or of all.</span>
+<span class="cmd">vdos_thermo.py -f run.umd.dat -t 300,1000 -V voronoi|equal|cell|O:15.6,Si:8.8 -R O:1.38,Si:0.26 -M gas|none|cations|all</span>
 <span class="io"><b>out:</b> <code>&lt;base&gt;.vdos.thermo.dat</code>, <code>&lt;base&gt;.2pt.dat</code></span></div>
 
 <div class="card"><span class="name">thermo_integration_umd.py</span> <span class="what">&mdash; free energy and entropy by thermodynamic integration over runs at several &lambda; (VASP SCALEE); &ge; 8 &lambda;.</span>

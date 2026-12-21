@@ -14,6 +14,7 @@ import numpy as np
 from scipy.optimize import brentq
 from scipy.spatial import Voronoi, ConvexHull
 import umd_processes_fast as umdpf
+import crystallography as cr
 from vibrations_umd import CM1, taper_weights
 
 
@@ -214,14 +215,32 @@ def two_phase(nu,g,n,mass,volume,T,gasvolume=None):#2PT decomposition of the vDO
     return ggas, f, delta, y, shs
 
 
+MIXINGS = ('gas','none','cations','all')
+MIXNOTE = {'gas':'of the gas-like atoms, which move in the whole cell (included in S_gas)','none':'none, the gas-like atoms in the volume of their element',
+           'cations':'of the cations among the cations and of the anions among the anions (Temkin), added to S_gas + S_solid',
+           'all':'of all the atoms, added to S_gas + S_solid'}
+
+
+def mixing_groups(elements,mixing):#Groups of elements whose atoms mix ideally with each other (-M cations, all), [] for -M gas, none
+    if mixing == 'all':
+        return [list(range(len(elements)))]
+    if mixing == 'cations':#sublattices of the Temkin model : cations, anions, and the atoms without formal charge
+        charges = [cr.Elements2charge(el) for el in elements]
+        groups = [[ii for ii,q in enumerate(charges) if q is not None and q > 0],[ii for ii,q in enumerate(charges) if q is not None and q < 0],
+                  [ii for ii,q in enumerate(charges) if q is None or q == 0]]
+        return [group for group in groups if group]
+    return []
+
+
 def main(argv):
     umdfile = ''
     temperatures = None
     volumespec = 'voronoi'
     radiispec = None
-    usage = 'vdos_thermo.py -f <UMD_filename> -t <Temperatures> -V <volumes of the atoms> -R <radii of the atoms>'
+    mixing = 'gas'
+    usage = 'vdos_thermo.py -f <UMD_filename> -t <Temperatures> -V <volumes of the atoms> -R <radii of the atoms> -M <mixing>'
     try:
-        opts, arg = getopt.getopt(argv,"hf:t:V:R:",["fumdfile","tTemperatures","Volumes","Radii"])
+        opts, arg = getopt.getopt(argv,"hf:t:V:R:M:",["fumdfile","tTemperatures","Volumes","Radii","Mixing"])
     except getopt.GetoptError:
         print(usage)
         sys.exit(2)
@@ -248,11 +267,11 @@ def main(argv):
             print('its hard-sphere fluid, which sets Delta, f and the packing fraction, is that of the volume of one of its atoms (Lai, Hsieh, Lin,')
             print('Phys. Chem. Chem. Phys. 14, 15206, 2012) : by default the mean volume of the Voronoi cells of its atoms in the run (as Caro,')
             print('Laurila, Lopez-Acevedo, J. Chem. Phys. 145, 244504, 2016), which is the space the atom has among its neighbours, at the')
-            print('conditions of the run, for any element ; see -V and -R. The gas-like atoms of each element move in the whole cell, V/(f N_El)')
-            print('in the ideal-gas term, so that S_gas includes their ideal entropy of mixing ; the solid-like atoms do not mix. For a')
-            print('pyrolite melt at 3000 K the Voronoi cells and the same volume V/N for every atom give the same entropy within 0.01 kB/atom ;')
-            print('the fluidicities and the diameters of the hard spheres depend more on the volumes. For one element all the definitions are')
-            print('the same. For a solid f = 0 and S = S_harmonic.')
+            print('conditions of the run, for any element ; see -V and -R. By default the gas-like atoms of each element move in the whole cell,')
+            print('V/(f N_El) in the ideal-gas term, so that S_gas includes their ideal entropy of mixing ; the solid-like atoms do not mix ;')
+            print('see -M for the other choices. For a pyrolite melt at 3000 K the Voronoi cells and the same volume V/N for every atom give')
+            print('the same entropy within 0.01 kB/atom ; the fluidicities and the diameters of the hard spheres depend more on the volumes.')
+            print('For one element all the definitions are the same. For a solid f = 0 and S = S_harmonic.')
             print('The gas-like Lorentzian decays as 1/nu^2, so that it exceeds the vDOS at high frequency, where the solid-like vDOS becomes')
             print('negative (column negative, ~2 % of the modes for liquid argon) : the quantum S_2PT is barely affected, but a classical S_2PT')
             print('and quantum corrections of the solid-like modes would be ; the quantum corrections are those of the whole vDOS.')
@@ -273,11 +292,23 @@ def main(argv):
             print('-R : radii of the atoms in A for every element, e.g. -R O:1.38,Si:0.26,Mg:0.66 : volumes in the ratios of the spheres,')
             print('     scaled to fill the cell. Ionic radii give the small cations a tiny volume, hence a high density and a fluidicity')
             print('     close to that of the most mobile atoms, and H+ has no positive radius : this is for tests, not the default.')
+            print('-M : ideal entropy of mixing in the 2PT entropy of a mixture (the harmonic solid-like part has none of its own) :')
+            print('     gas (default) : the gas-like atoms of each element move in the whole cell : their mixing, f_El N_El ln(V/(N_El v_El))')
+            print('            for the f_El N_El gas-like atoms ; the mixture of ideal gases (f = 1) and the ordered crystal (f = 0) are its limits')
+            print('     none : the gas-like atoms of each element move in the volume of their element, N_El v_El : no mixing')
+            print('     cations : as none, plus the ideal mixing of the cations among the cations and of the anions among the anions')
+            print('            (Temkin model of ionic melts, Acta Physicochim. URSS 20, 411, 1945), - kB sum N_El ln(N_El/N_group), the sign of')
+            print('            the formal charges of the elements telling the sublattice ; the atoms without charge (noble gases) mix together')
+            print('     all : as none, plus the ideal mixing of all the atoms, - kB sum N_El ln(N_El/N) (Lai et al. 2012), which also counts')
+            print('            the exchanges of cations and anions')
+            print('     Pyrolite melt at 3000 K, kB/atom : none 9.99, gas 10.37, cations 10.50, all 11.18. Which one is right can be decided by')
+            print('     the entropy of a thermodynamic integration at the same conditions (thermo_integration_umd.py). For one element all')
+            print('     four are the same. The column S_mix of <base>.2pt.dat gives the entropy of mixing contained in S_2PT.')
             print('Output : <base>.vdos.thermo.dat : the quantities at each temperature, per atom, with their statistical errors (from the')
             print('         error band of the vDOS, with the normalization to 3 N_El modes) when <base>.vibr.err.dat exists. At high temperature')
             print('         the errors of E and Cv are very small, as E = 3 kB T and Cv = 3 kB there for any vDOS.')
             print('         <base>.2pt.dat : the 2PT entropies of each element and of all the atoms, per atom, at the temperature of the vDOS,')
-            print('         with the volume per atom and the diameter of the hard spheres of each element.')
+            print('         with the volume per atom, the diameter of the hard spheres and the entropy of mixing of each element.')
             sys.exit()
         elif opt in ("-f","--fumdfile"):
             umdfile = str(arg)
@@ -294,6 +325,11 @@ def main(argv):
             volumespec = str(arg)
         elif opt in ("-R","--Radii"):
             radiispec = str(arg)
+        elif opt in ("-M","--Mixing"):
+            mixing = str(arg)
+            if mixing not in MIXINGS:
+                print('ERROR : -M takes',', '.join(MIXINGS),'.')
+                sys.exit()
 
     umdfile = umdpf.umd_input(umdfile)                     #<run>.umd.dat.gz : decompressed into a temporary file, the outputs named from <run>.umd.dat
     if not os.path.isfile(umdpf.real_path(umdfile)):
@@ -449,20 +485,33 @@ def main(argv):
         if abs(filled-1.0) > 0.05:
             print('WARNING : the volumes of -V fill ','%.1f' % (100*filled),'% of the cell.')
     w = weights(nu,Tvdos)
-    labels = ['N','Delta','f','y','S_gas','S_solid','S_2PT','negative','volume','diameter']
+    labels = ['N','Delta','f','y','S_gas','S_solid','S_2PT','negative','volume','diameter','S_mix']
+    #Ideal mixing of the atoms of an element with those of its group (-M cations, all), per element : - N_El ln(N_El/N_group)
+    smixed = np.zeros(len(elements))
+    for group in mixing_groups(elements,mixing):
+        ngroup = counts[group].sum()
+        for ii in group:
+            smixed[ii] = 0.0-counts[ii]*np.log(counts[ii]/ngroup)#0.0- : no -0 for an element alone in its group
     table = []
     for ii in range(len(elements)):
-        ggas, f, delta, y, shs = two_phase(nu,g[ii],counts[ii],masses[ii],counts[ii]*vatom[ii],Tvdos,volume)
+        own = counts[ii]*vatom[ii]#volume of the element
+        ggas, f, delta, y, shs = two_phase(nu,g[ii],counts[ii],masses[ii],own,Tvdos,volume if mixing == 'gas' else own)
         gsolid = g[ii]-ggas
         sgas = integrate(nu,ggas,np.full_like(nu,shs/3.0),shs/3.0)#each of the 3 f N gas-like modes carries S_HS/3
         ssolid = integrate(nu,gsolid,*w['S'])
+        if mixing == 'gas':#the part of S_gas that comes from the whole cell instead of the volume of the element
+            smix = integrate(nu,ggas,np.full_like(nu,1.0),1.0)/3.0*np.log(volume/own)
+        else:
+            smix = smixed[ii]
         negative = -np.minimum(gsolid,0.0).sum()*dnu/(3.0*counts[ii])#where the Lorentzian tail of the gas-like vDOS exceeds the vDOS
         diameter = (6.0*y*vatom[ii]/(np.pi*f))**(1.0/3.0) if f > 0.0 else np.nan#y = (pi/6) diameter^3 f / volume per atom
-        table.append([counts[ii],delta,f,y,sgas,ssolid,sgas+ssolid,negative,vatom[ii],diameter])
+        stotal = sgas+ssolid+(0.0 if mixing == 'gas' else smix)
+        table.append([counts[ii],delta,f,y,sgas,ssolid,stotal,negative,vatom[ii],diameter,smix])
     table = np.array(table)
     print('\nTwo-phase thermodynamic model (2PT) at ','%.1f' % Tvdos,' K, volume ','%.2f' % volume,' A^3 ; per atom, S in kB')
     print('S_2PT = S_gas (hard spheres) + S_solid (quantum oscillators) ; negative : fraction of the modes where the solid-like vDOS < 0')
     print('volume (A^3 per atom) : ',source,' ; diameter (A) of the hard spheres of the gas-like part')
+    print('S_mix : ideal entropy of mixing in S_2PT, -M',mixing,':',MIXNOTE[mixing])
     if spread is not None and nvoronoi > 1:
         print('spread of the volumes between the snapshots (A^3) : ',', '.join(el+' '+'%.3f' % sp for el,sp in zip(elements,spread)))
     print('{:<6s}{:>6s}'.format('','N')+''.join('{:>10s}'.format(lab) for lab in labels[1:]))
@@ -470,11 +519,11 @@ def main(argv):
     for ii,el in enumerate(list(elements)+['all']):
         if ii < len(elements):
             n = counts[ii]
-            vals = [table[ii,1],table[ii,2],table[ii,3]]+list(table[ii,4:7]/n)+[table[ii,7],table[ii,8],table[ii,9]]
+            vals = [table[ii,1],table[ii,2],table[ii,3]]+list(table[ii,4:7]/n)+[table[ii,7],table[ii,8],table[ii,9],table[ii,10]/n]
         else:#all the atoms : f is the fraction of gas-like modes, Delta, y and the diameter have no meaning
             n = counts.sum()
-            vals = [np.nan,(table[:,2]*counts).sum()/n,np.nan]+list(table[:,4:7].sum(axis=0)/n)+[(table[:,7]*counts).sum()/n,volume/n,np.nan]
-        print('{:<6s}{:>6d}'.format(el,int(n))+''.join('{:>10.4f}'.format(v) if jj in (0,1,2,6) else '{:>10.3f}'.format(v) for jj,v in enumerate(vals)))
+            vals = [np.nan,(table[:,2]*counts).sum()/n,np.nan]+list(table[:,4:7].sum(axis=0)/n)+[(table[:,7]*counts).sum()/n,volume/n,np.nan,table[:,10].sum()/n]
+        print('{:<6s}{:>6d}'.format(el,int(n))+''.join('{:>10.4f}'.format(v) if jj in (0,1,2,6,9) else '{:>10.3f}'.format(v) for jj,v in enumerate(vals)))
         rows2pt.append([el,int(n)]+vals)
     stot = table[:,6].sum()
     print('cell : S_2PT = ','%.3f' % stot,' kB = ','%.4f' % (stot*KB),' eV/K ; T S_2PT = ','%.4f' % (Tvdos*stot*KB),' eV')
@@ -485,7 +534,8 @@ def main(argv):
     outfile2pt = base+'.2pt.dat'
     with open(outfile2pt,'w') as f:
         f.write('# Two-phase thermodynamic model (Lin, Blanco, Goddard 2003) from the vDOS of '+vibrfile+' at '+'%.1f' % Tvdos+' K, volume '+'%.4f' % volume+' A^3\n')
-        f.write('# per atom : S in kB ; each element is a 2PT system with the density of its volume per atom, its gas-like atoms in the whole cell ; for all : f = fraction of gas-like modes\n')
+        f.write('# per atom : S in kB ; each element is a 2PT system with the density of its volume per atom ; for all : f = fraction of gas-like modes\n')
+        f.write('# S_mix : ideal entropy of mixing in S_2PT, -M '+mixing+' : '+MIXNOTE[mixing]+'\n')
         f.write('# volume (A^3 per atom) : '+source+' ; diameter (A) : of the hard spheres of the gas-like part\n')
         f.write('# negative : fraction of the modes where the solid-like vDOS (vDOS - gas-like Lorentzian) is negative\n')
         f.write('\t'.join(['element']+labels)+'\n')

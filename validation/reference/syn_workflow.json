@@ -1,7 +1,7 @@
 {
  "about": "the whole workflow on the synthetic Ar slab with He in the gas (no data needed : run on every system by the tests on GitHub) ; viscosity FAILED (no stress tensor in the synthetic run)",
  "environment": {
-  "commit": "3.5.8-dirty",
+  "commit": "3.5.9-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,12 +12,12 @@
   {
    "command": "@synthetic.py exchange",
    "code": 0,
-   "time": 4.11
+   "time": 4.14
   },
   {
    "command": "umd_workflow.py -f exchange.umd.dat",
    "code": 0,
-   "time": 25.79
+   "time": 26.67
   }
  ],
  "numbers": {
@@ -78,7 +78,7 @@
   "exchange.umd.dat": "1bf85b42990207024e428af8f965ca37385fd5d303856a001ed7207744f8d9ef",
   "exchange.msd.blocks.dat": "8b085ed510151e9b14ca9176bf2be420f5509c0c45d3e79959004a1054656856",
   "fullthermo.dat": "ad6afe740585db0f4c3859e2cdffa3e5da0af578f723f4a007b11458b9f2aae9",
-  "exchange.2pt.dat": "f72f5f40f77a6e6736506daae8f0c93ddc78154093f39756e1cecaf89c70b5f5",
+  "exchange.2pt.dat": "aece973eb7d071e6e1a0ee33e6bb1b9aad164776234d47e508b4768e24a83583",
   "gofrs_summary.txt": "a4205ce9f47b37d94d042d26f2ad444c02d061bf26d3ae64d0411feac9847fce",
   "exchange.vdos.thermo.dat": "999c054d99b0132380ffb38fa13eb71dead112a1960d48c8a46d799c86fdf28e",
   "umd_workflow.done": "not compared",

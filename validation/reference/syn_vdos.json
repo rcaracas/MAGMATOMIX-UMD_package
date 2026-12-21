@@ -1,7 +1,7 @@
 {
  "about": "synthetic harmonic oscillators : vDOS peaks, Einstein ZPE, E, F, S, Cv",
  "environment": {
-  "commit": "3.5.8-dirty",
+  "commit": "3.5.9-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,17 +12,17 @@
   {
    "command": "@synthetic.py oscillators",
    "code": 0,
-   "time": 2.79
+   "time": 2.81
   },
   {
    "command": "vibrations_umd.py -f oscillators.umd.dat",
    "code": 0,
-   "time": 0.74
+   "time": 0.77
   },
   {
    "command": "vdos_thermo.py -f oscillators.umd.dat",
    "code": 0,
-   "time": 1.28
+   "time": 1.31
   }
  ],
  "numbers": {
@@ -47,6 +47,6 @@
   "oscillators.vdos.thermo.dat": "0ec1afb639033c594fa7157c43eb81d100689a73f6afe46b6344af55dc568843",
   "oscillators.vibr.err.dat": "cefb050abbb99ba91ec389f4c820fbbe0c27880c05eb850c56440a2c71ca5420",
   "oscillators.vacf.diffusion.dat": "ae4585aabca52fef7c8fd930a79cb8171de6fbc31ee2160958aa7cb6768fcc22",
-  "oscillators.2pt.dat": "2bfa3ce475e34863e180112de65ed822082777c1a9391ce8b411181f70925f0c"
+  "oscillators.2pt.dat": "d00b15b99b753b460430615f2d7378e146d46df98cd8bb463c2cf8987d72d754"
  }
 }

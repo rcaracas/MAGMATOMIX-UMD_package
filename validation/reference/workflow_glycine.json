@@ -1,7 +1,7 @@
 {
  "about": "umd_workflow.py, glycine crystal, cubic, 100 atoms, 10000 snapshots",
  "environment": {
-  "commit": "3.5.8-dirty",
+  "commit": "3.5.9-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,7 +12,7 @@
   {
    "command": "umd_workflow.py -f glycine.umd.dat",
    "code": 0,
-   "time": 18.81
+   "time": 19.23
   }
  ],
  "numbers": {
@@ -128,6 +128,7 @@
   "glycine.2pt.dat C negative": 0.0049854054877897565,
   "glycine.2pt.dat C volume": 5.40668997200115,
   "glycine.2pt.dat C diameter": 3.9320316847055046,
+  "glycine.2pt.dat C S_mix": 0.2069597018276772,
   "glycine.2pt.dat O N": 20.0,
   "glycine.2pt.dat O Delta": 0.047550951001269104,
   "glycine.2pt.dat O f": 0.12650251762456458,
@@ -138,6 +139,7 @@
   "glycine.2pt.dat O negative": 0.003286573542929475,
   "glycine.2pt.dat O volume": 10.518995467111594,
   "glycine.2pt.dat O diameter": 4.433994969795851,
+  "glycine.2pt.dat O S_mix": 0.1804206949385243,
   "glycine.2pt.dat N N": 10.0,
   "glycine.2pt.dat N Delta": 0.050905482599508556,
   "glycine.2pt.dat N f": 0.1311913431204857,
@@ -148,6 +150,7 @@
   "glycine.2pt.dat N negative": 0.004361118775730358,
   "glycine.2pt.dat N volume": 3.5193548386308113,
   "glycine.2pt.dat N diameter": 3.0296453136211783,
+  "glycine.2pt.dat N S_mix": 0.4185570943928302,
   "glycine.2pt.dat H N": 50.0,
   "glycine.2pt.dat H Delta": 0.02043036979703732,
   "glycine.2pt.dat H f": 0.07996606546461676,
@@ -158,6 +161,7 @@
   "glycine.2pt.dat H negative": 0.008640720517190132,
   "glycine.2pt.dat H volume": 10.62057485662874,
   "glycine.2pt.dat H diameter": 5.395494045792095,
+  "glycine.2pt.dat H S_mix": 0.03913035385866932,
   "glycine.2pt.dat all N": 100.0,
   "glycine.2pt.dat all Delta": NaN,
   "glycine.2pt.dat all f": 0.09834397860609956,
@@ -167,7 +171,8 @@
   "glycine.2pt.dat all S_2PT": 1.9229255763248765,
   "glycine.2pt.dat all negative": 0.006410867942311949,
   "glycine.2pt.dat all volume": 8.84736,
-  "glycine.2pt.dat all diameter": NaN
+  "glycine.2pt.dat all diameter": NaN,
+  "glycine.2pt.dat all S_mix": 0.13889696572185797
  },
  "files": {
   "glycine.vibr.dat": "2e9b1cdf4762649ec35a2fb46e0f28a3b04e4c718890a848e721ed5298c4a5c4",
@@ -175,7 +180,7 @@
   "glycine.coordinations.inp": "e168ea1409716f98a4ab3fd7f5cf6487b55525b2b4bdf0189d156de1ffb156f8",
   "glycine.vacf.diffusion.dat": "a4e70ad8d4e3a17182caa839258c1997e8f5396c8a45ad0a757b39b716f0b9e5",
   "glycine.vdos.thermo.dat": "5476ad3fe1b77f08ee6d761321e12097eecad40a6fa6dcd068ea672e163aa7b0",
-  "glycine.2pt.dat": "6c958ae9a027510a32b162be751d384ddb41fa91c9426d39a6bd1fbad0ae261a",
+  "glycine.2pt.dat": "78f336faa1902d6c57cc8922f1ccd68a82ba03308c0e4f6dac002917853ca5f2",
   "glycine.r1.popul.dat": "daa7b7f5cccdae4ec33b1810cb8a50f67fc0e2df41e366a4bb5e2f8558df460c",
   "umd_workflow.summary.dat": "634c3dbe63b32f142822a24fe9d1a2b87df410e7f267af936b34282fa18ed2e2",
   "umd_workflow.log": "not compared",

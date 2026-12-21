@@ -13,7 +13,9 @@
 #Goddard, J. Phys. Chem. B 114, 8191 (2010)) : from the velocities, the densities of states of the translation of the units (centre of mass), of their
 #rotation (angular velocities in the body frame, weighted by the moments of inertia) and of their internal motions ; translation and rotation each
 #split into a gas-like part (hard spheres ; rigid rotor) and a solid-like part (quantum oscillators), with their own fluidicity. The volume of a unit
-#comes from the user, e.g. from a Bader analysis (ACF.dat files of snapshots of the run), else from the cell volume per unit.
+#is the volume of the cell per unit when the units fill the cell (pure water), else the sum of the Voronoi cells of its atoms (an atom shared by k
+#units counting 1/k), or comes from the user, e.g. from a Bader analysis (ACF.dat files of snapshots of the run). The gas-like units move in the
+#whole cell (their ideal mixing with the rest, as vdos_thermo.py -M gas), or in their own volume (-M none).
 
 import sys, getopt, os.path, time, re, itertools
 import numpy as np
@@ -153,7 +155,9 @@ def map_entropy(counts):#Entropy of a distribution on the sphere, in kB, relativ
 
 #*** Volume of a unit : a number, Bader volumes per element, or ACF.dat files of the Bader program matched to snapshots of the run
 
-def volume_option(arg):#-V : ('number', A^3), ('elements', {element: A^3}) or ('files', the ACF.dat files)
+def volume_option(arg):#-V : ('cell',), ('voronoi',), ('number', A^3), ('elements', {element: A^3}) or ('files', the ACF.dat files)
+    if arg in ('cell','voronoi'):
+        return (arg,)
     try:
         return 'number', float(arg)
     except ValueError:
@@ -365,11 +369,12 @@ def rigid_rotor(moments,T,sigma,linear):#Entropy of the classical rigid rotor (k
     return np.log(np.sqrt(np.pi)*np.exp(1.5)/sigma*np.sqrt(T**3/np.prod(theta)))
 
 
-def two_pt(nu,g,M,volume,T,SR,dof):#Entropies (kB per unit) of translation, rotation, internal motions from their DoS g (3, frequencies ; states per
-    #cm^-1 per unit) : unit of mass M (amu) and volume (A^3) at T ; SR the entropy of the rigid rotor, dof its degrees of freedom (3, or 2 if linear)
+def two_pt(nu,g,M,volume,T,SR,dof,gasvolume=None):#Entropies (kB per unit) of translation, rotation, internal motions from their DoS g (3, frequencies ;
+    #states per cm^-1 per unit) : unit of mass M (amu) and volume (A^3) at T ; SR the entropy of the rigid rotor, dof its degrees of freedom (3, or 2
+    #if linear) ; gasvolume : the volume per unit in which the gas-like units move (default the volume of a unit)
     w = vdos_thermo.weights(nu,T)['S']
     out = {}
-    gas, f, delta, y, shs = vdos_thermo.two_phase(nu,g[0],1,M,volume,T)
+    gas, f, delta, y, shs = vdos_thermo.two_phase(nu,g[0],1,M,volume,T,gasvolume)
     out.update({'f_trn':f,'Delta_trn':delta,'y':y,'S_hs':shs,'gas_trn':gas,
                 'S_trn':vdos_thermo.integrate(nu,gas,np.full_like(nu,shs/3.0),shs/3.0)+vdos_thermo.integrate(nu,g[0]-gas,*w)})
     gas, f, delta, _, _ = vdos_thermo.two_phase(nu,g[1]*3.0/dof,1,M,volume,T)#the same model for the rotations, normalized to 3 modes
@@ -399,10 +404,11 @@ def main(argv):
     pairsampling = None
     temperature = None
     volumespec = None
+    mixing = 'gas'
     sigma = None
     usage = 'rotations_umd.py -f <UMD file> -b <bonding file> -c <central element> -a <adjacent elements> -x <numbers of adjacent atoms> -u <dipole|bonds> -g <gap> -m <min life> -s <sampling> -n <blocks> -w <window> -d <dr> -r <first shell> -p <map bins> -j <pair sampling> -V <volume of a unit> -t <temperature> -y <symmetry number>'
     try:
-        opts, arg = getopt.getopt(argv,"hf:b:c:a:x:u:g:m:s:n:w:d:r:p:j:V:t:y:")
+        opts, arg = getopt.getopt(argv,"hf:b:c:a:x:u:g:m:s:n:w:d:r:p:j:V:t:y:M:")
     except getopt.GetoptError:
         print(usage)
         sys.exit(2)
@@ -434,7 +440,12 @@ def main(argv):
             print('-j : the pair correlations use every j-th snapshot. Default : about',PAIRSNAPS,'snapshots over the run')
             print('Entropy (2PT), when the UMD file has velocities : translation, rotation and internal motions of the units, from their densities of')
             print('     states ; translation and rotation split into gas-like (hard spheres, rigid rotor) and solid-like (quantum oscillators) parts.')
-            print('-V : volume of a unit, for its density in the 2PT model, in one of three forms :')
+            print('-V : volume of a unit, for its density in the 2PT model :')
+            print('     cell : volume of the cell / number of units, right when the units fill the cell (pure water)')
+            print('     voronoi : sum of the Voronoi cells of the atoms of a unit, an atom shared by k units counting 1/k, averaged over the units')
+            print('        and over',vdos_thermo.NVORONOI,'snapshots spread over the run (about 0.25 ms per atom and snapshot). When the units fill')
+            print('        the cell it gives the same volume as cell ; when they do not (H2O or CO2 in a silicate melt), cell would give each unit')
+            print('        the volume of the other atoms too')
             print('     a number, in A^3 : -V 25.3')
             print('     Bader volumes per element, in A^3, summed over the atoms of a unit : -V O:16.5,H:4.2')
             print('     ACF.dat files of the Bader program, one per snapshot analysed : files, patterns in quotes, or folders (their files with ACF in')
@@ -443,7 +454,10 @@ def main(argv):
             print('        -> ACF_1200.dat or 1200/ACF.dat) ; the atoms of the file are matched to those of the snapshot by their positions (any')
             print('        order, A or bohr, any origin), so the Bader analysis can come from any code. Volume of a unit = sum of the volumes of its')
             print('        atoms in the snapshot, averaged over the units and the files.')
-            print('     Default : volume of the cell / number of units (right only when the units fill the cell, e.g. pure water)')
+            print('     Default : cell when the atoms of the units are at least 95 % of the atoms, else voronoi')
+            print('-M : volume in which the gas-like units move (ideal-gas term of the hard spheres) : gas (default), the whole cell, i.e. the')
+            print('     ideal mixing of the gas-like units with the rest of the cell, as vdos_thermo.py -M gas ; none, the volume of a unit (-V),')
+            print('     no mixing. For units that fill the cell the two are the same.')
             print('-t : temperature, K. Default : the mean Temperature of the snapshots used')
             print('-y : rotational symmetry number of the unit (H2O 2, NH3 3, CH4 12). Default : found from the shapes of the units')
             print('Outputs, <base>.<unit> with the unit named from the central atom and its neighbours (OH2, NH3, CH4) :')
@@ -490,7 +504,12 @@ def main(argv):
         elif opt == '-j':
             pairsampling = int(arg)
         elif opt == '-V':
-            volumespec = str(arg)
+            volumespec = str(arg).strip()
+        elif opt == '-M':
+            mixing = str(arg)
+            if mixing not in ('gas','none'):
+                print('-M takes gas or none')
+                sys.exit()
         elif opt == '-t':
             temperature = float(arg)
         elif opt == '-y':
@@ -730,6 +749,25 @@ def main(argv):
                 linksum[ib,k] += np.bincount(kb,weights=value,minlength=nbins)
                 if mode == 'dipole' and k == 0:
                     np.add.at(linkcos[ib],(kb,np.clip((0.5*(value+1.0)*NCOS).astype(int),0,NCOS-1)),1)
+    #Voronoi cells of the atoms of the snapshots that give the volume of a unit in the 2PT model, while the positions are in memory
+    def atoms_in_units(t):#number of distinct atoms in the units of the snapshot t (an atom shared by several units counts once)
+        at, ne = bonds_of(t)
+        inunit = np.zeros(natom,dtype=bool)
+        inunit[centres[used[t]]] = True
+        inunit[ne[used[t,cid[at]]]] = True
+        return int(inunit.sum())
+    filled = sum(atoms_in_units(t) for t in range(nsnap))/(nsnap*natom)#fraction of the atoms in the units
+    voronoi = None
+    if motions is not None and motions.count and ((volume is None and filled < 0.95) or (volume is not None and volume[0] == 'voronoi')):
+        snaps = [t for t in range(nsnap) if valid[t].any()]
+        nsample = max(1,min(vdos_thermo.NVORONOI,len(snaps),vdos_thermo.MAXCELLS//natom))
+        try:
+            voronoi = {}
+            for t in [snaps[int((k+0.5)*len(snaps)/nsample)] for k in range(nsample)]:
+                cell = np.asarray(cells[t],dtype=float)
+                voronoi[t] = vdos_thermo.voronoi_cells(np.asarray(X[t],dtype=float) @ np.linalg.inv(cell),cell)
+        except Exception as error:#Qhull fails on some degenerate sets of points
+            voronoi = str(error).strip().split('\n')[0]
     del X, Vel
 
     #Self values of the orders (shape of the unit) ; for the bonds only the orders that the shape allows
@@ -873,19 +911,46 @@ def main(argv):
         nint = 3*k-3-dof
         Munit = motions.M
         #Volume of a unit
-        if volume is None:
-            vols = np.array([abs(np.linalg.det(cells[t]))/used[t].sum() for t in range(nsnap) if used[t].any()])
-            vunit, verr = float(vols.mean()), np.nan
+        def unit_volumes(atomvol,t):#volumes of the units of the snapshot t : its central atom and its adjacent atoms, an atom shared by k units counting 1/k
+            at, ne = bonds_of(t)
+            keep = valid[t,cid[at]]
+            share = np.zeros(natom)
+            np.add.at(share,ne[keep],1.0)
+            uv = atomvol[centres].copy()
+            np.add.at(uv,cid[at[keep]],atomvol[ne[keep]]/share[ne[keep]])
+            return uv[np.flatnonzero(valid[t])]
+        vcellunit = float(np.mean([abs(np.linalg.det(cells[t]))/used[t].sum() for t in range(nsnap) if used[t].any()]))
+        kind = volume[0] if volume is not None else ('cell' if filled >= 0.95 else 'voronoi')
+        if kind == 'voronoi':
+            try:
+                if isinstance(voronoi,str):
+                    raise ValueError(voronoi)
+                chosen = sorted(voronoi)
+                unitvols, snapmeans = [], []
+                for t in chosen:
+                    uv = unit_volumes(voronoi[t],t)
+                    unitvols += list(uv)
+                    snapmeans.append(uv.mean())
+                vunit = float(np.mean(unitvols))
+                verr = float(np.std(snapmeans,ddof=1)/np.sqrt(len(snapmeans))) if len(snapmeans) > 1 else np.nan
+                source = 'Voronoi cells of its atoms, '+str(len(chosen))+' snapshots'
+                lines2pt.append('   volume of a unit : %.3f A^3, sum of the Voronoi cells of its atoms (an atom shared by k units : 1/k), spread %.3f between units,'
+                                % (vunit,np.std(unitvols)))
+                lines2pt.append('      error %.3f from %d snapshots ; the units hold %.1f %% of the atoms, the cell has %.3f A^3 per unit' % (verr,len(chosen),100*filled,vcellunit))
+            except Exception as error:#Qhull fails on some degenerate sets of points
+                lines2pt.append('   WARNING : the Voronoi cells could not be computed ('+str(error).strip().split('\n')[0]+') : volume of the cell / number of units')
+                kind = 'cell'
+        if kind == 'cell':
+            vunit, verr = vcellunit, np.nan
             source = 'volume of the cell / number of units'
-            filled = used.sum()*(1+nbonds)/(nsnap*natom)
             lines2pt.append('   volume of a unit : %.3f A^3 = volume of the cell / number of units' % vunit)
             if filled < 0.95:
-                lines2pt.append('   WARNING : the atoms of the units are only %.1f %% of the atoms : this volume counts the other atoms too ; give the' % (100*filled))
-                lines2pt.append('   volume of the units with -V (Bader volumes)')
-        elif volume[0] == 'number':
+                lines2pt.append('   WARNING : the atoms of the units are only %.1f %% of the atoms : this volume counts the other atoms too ; use -V voronoi' % (100*filled))
+                lines2pt.append('   or the volumes of a Bader analysis')
+        elif kind == 'number':
             vunit, verr, source = volume[1], np.nan, 'given'
             lines2pt.append('   volume of a unit : %.3f A^3 (given)' % vunit)
-        elif volume[0] == 'elements':
+        elif kind == 'elements':
             missing = [el for el in [central]+adjacents if el not in volume[1]]
             if missing:
                 print('-V : no volume for',', '.join(missing))
@@ -893,7 +958,7 @@ def main(argv):
             vunit = volume[1][central]+sum(n*volume[1][el] for el,n in zip(adjacents,numbers))
             verr, source = np.nan, 'Bader volumes of the elements '+','.join('%s:%g' % kv for kv in volume[1].items())
             lines2pt.append('   volume of a unit : %.3f A^3, from the volumes of its atoms : %s' % (vunit,', '.join('%s %g' % kv for kv in volume[1].items())))
-        else:
+        elif kind == 'files':
             unitvols, filemeans, perelement = [], [], {el:[] for el in [central]+adjacents}
             lines2pt.append('   volume of a unit from the Bader volumes of its atoms (ACF.dat files) :')
             for name,snap,unit,dev,atomvol,closure in bader_volumes(volume[1],UMDFile,natom):
@@ -902,17 +967,13 @@ def main(argv):
                 if t < 0 or t >= nsnap:
                     lines2pt.append('      %s : snapshot %d is outside the snapshots analysed : left out' % (name,snap))
                     continue
-                at, ne = bonds_of(t)
-                keep = valid[t,cid[at]]
-                uv = atomvol[centres].copy()
-                np.add.at(uv,cid[at[keep]],atomvol[ne[keep]])
-                units = np.flatnonzero(valid[t])
-                unitvols += list(uv[units])
-                filemeans.append(uv[units].mean() if len(units) else np.nan)
+                uv = unit_volumes(atomvol,t)
+                unitvols += list(uv)
+                filemeans.append(uv.mean() if len(uv) else np.nan)
                 for el in perelement:
                     perelement[el] += list(atomvol[typat == MyCrystal.elements.index(el)])
                 lines2pt.append('      %s : snapshot %d (positions in %s, within %.4f A)%s, %d units, %.3f A^3 per unit ; sum of the volumes / cell %.4f'
-                                % (name,snap,unit,dev,'' if tb == t else ' (units of the nearest snapshot of the bonding file)',len(units),filemeans[-1],closure))
+                                % (name,snap,unit,dev,'' if tb == t else ' (units of the nearest snapshot of the bonding file)',len(uv),filemeans[-1],closure))
                 if abs(closure-1.0) > 0.02:
                     lines2pt.append('      WARNING : the volumes of this file do not fill the cell : the Bader analysis is not of this cell ?')
             if not unitvols:
@@ -924,6 +985,8 @@ def main(argv):
             source = 'Bader volumes of '+str(len(fm))+' snapshots'
             lines2pt.append('      atoms : '+', '.join('%s %.3f +/- %.3f A^3' % (el,np.mean(v),np.std(v)) for el,v in perelement.items() if v))
             lines2pt.append('   volume of a unit : %.3f A^3, spread %.3f between units, error %.3f from %d snapshots' % (vunit,np.std(unitvols),verr,len(fm)))
+        gasvolume = vcellunit if mixing == 'gas' else vunit
+        lines2pt.append('   the gas-like units move in %.3f A^3 per unit (%s)' % (gasvolume,'the whole cell : their ideal mixing with the rest, -M gas' if mixing == 'gas' else 'the volume of a unit : no mixing, -M none'))
         #Rigid rotor
         moments = motions.moments/motions.count
         found = symmetry_number(motions.samples,motions.m,motions.sitetype) if motions.samples else None
@@ -940,14 +1003,14 @@ def main(argv):
             freq, S = vdos(c,TimeStep,4*nl,'hann')
             return freq, S*2.0*AMU_A2FS2/(KB*T)/CM1, c[:,0]
         nu, g, c0 = spectra(0,nsnap,nlags)
-        res = two_pt(nu,g,Munit,vunit,T,SR,dof)
+        res = two_pt(nu,g,Munit,vunit,T,SR,dof,gasvolume)
         keys = ('S_trn','S_rot','S_int','S_total','f_trn','f_rot')
         if nlb > 1:
-            blockres = [two_pt(*spectra(b*blocklen,(b+1)*blocklen,nlb)[:2],Munit,vunit,T,SR,dof) for b in range(nblocks)]
+            blockres = [two_pt(*spectra(b*blocklen,(b+1)*blocklen,nlb)[:2],Munit,vunit,T,SR,dof,gasvolume) for b in range(nblocks)]
             err = {key:float(block_error([[r[key]] for r in blockres])[0]) for key in keys}
         else:
             err = {key:np.nan for key in keys}
-        larger = two_pt(nu,g,Munit,1.1*vunit,T,SR,dof)
+        larger = two_pt(nu,g,Munit,1.1*vunit,T,SR,dof,gasvolume if mixing == 'gas' else 1.1*vunit)
         tkin = [c0[0]*AMU_A2FS2/(3.0*KB),c0[1]*AMU_A2FS2/(dof*KB),c0[2]*AMU_A2FS2/(nint*KB) if nint > 0 else np.nan]
         integral = [vdos_thermo.integrate(nu,g[q],np.ones_like(nu),1.0) for q in range(3)]
         write_columns(names[5],['rotations_umd.py, '+UMDFile+', units '+species+' : densities of states of a unit (states per cm^-1), T = %.2f K, volume %.3f A^3 (%s)' % (T,vunit,source),
@@ -974,7 +1037,7 @@ def main(argv):
                    ('Delta_translation',res['Delta_trn'],np.nan),('fluidicity_translation',res['f_trn'],err['f_trn']),('packing_fraction',res['y'],np.nan),
                    ('Delta_rotation',res['Delta_rot'],np.nan),('fluidicity_rotation',res['f_rot'],err['f_rot'])]+rows2pt
         rows2pt += [('S_total_(J/mol/K)',res['S_total']*J,err['S_total']*J),('dS_translation_10%_volume_(kB)',larger['S_trn']-res['S_trn'],np.nan),
-                    ('dS_rotation_10%_volume_(kB)',larger['S_rot']-res['S_rot'],np.nan)]
+                    ('dS_rotation_10%_volume_(kB)',larger['S_rot']-res['S_rot'],np.nan),('volume_of_the_gas-like_units_(A3)',gasvolume,np.nan)]
 
     #*** Kirkwood factors of the whole cell, polarization, map and its entropy
     collective = [float(total0[k]/((Q[...,slices[k]]**2).sum(axis=2).sum(axis=1).mean())) for k in active]

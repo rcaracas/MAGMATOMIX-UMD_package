@@ -57,7 +57,7 @@ Structure:
 - `bonding_umd.py` — bonds of every snapshot from cutoffs (`-c` file or `-l` length), `c_bonds_full` → `<base>.bonding.dat`.
 - `speciation_and_angles.py` — clusters (`c_clusters`; `-r 1` polyhedra, `-r 0`* polymerization), angles `-t 1`, bond lifetimes `-l 1` → `.r<r>.popul.dat`, `.stat.dat`, `.step.dat`, `.angles.dat`, `.bondslives.dat`.
 - `lifetimes.py` — plots of the lifetimes of the species of r1 popul files (`-l`: liquid and vapor).
-- `rotations_umd.py`* — orientations of molecular units: pair and time correlations, maps, 2PT entropy of molecules → `<base>.<unit>.rot.*.dat`.
+- `rotations_umd.py`* — orientations of molecular units: pair and time correlations, maps, 2PT entropy of molecules (volume of a unit: the cell per unit when the units fill it, else the Voronoi cells of its atoms; `-V`, `-M`) → `<base>.<unit>.rot.*.dat`.
 - `composition_umd.py` — compositional fluctuations on a grid of sub-cells, voids, regions followed in time → folder `<base>.comp.<na>x<nb>x<nc>/`.
 - `exchange_umd.py` — exchange of atoms between a condensed phase and the gas (interface from a smoothed density, gas pressure, molecules), `-c` two condensed phases, `-P -S -l`* liquid/vapor speciation → folder `<base>.exchange*/`.
 - `stat-concentrate.py`* — concentrates the `*.r0.stat.dat` of independent runs; the output name records the options (keep it).
@@ -72,7 +72,7 @@ Transport:
 
 Thermodynamics:
 - `averages.py` — means of any field. The default line `file #PstdTstdEstd nsteps P stdev_P T stdev_T E stdev_E` may be parsed downstream: keep it stable. `-a` → `fullthermo.dat` (density, P, T, E, Cv with errors).
-- `vdos_thermo.py` — harmonic thermodynamics and quantum corrections from the vDOS, 2PT entropy of liquids (in a mixture each element has the density of the volume of its atoms: mean Voronoi cell by default, `-V equal`, `cell` as up to 3.5.8, or given, `-R` radii; its gas-like atoms move in the whole cell) → `.vdos.thermo.dat`, `.2pt.dat`.
+- `vdos_thermo.py` — harmonic thermodynamics and quantum corrections from the vDOS, 2PT entropy of liquids (in a mixture each element has the density of the volume of its atoms: mean Voronoi cell by default, `-V equal`, `cell` as up to 3.5.8, or given, `-R` radii; its gas-like atoms move in the whole cell; `-M` mixing: gas, none, cations (Temkin), all) → `.vdos.thermo.dat`, `.2pt.dat`.
 - `thermo_integration_umd.py` — free energy and entropy by thermodynamic integration over λ runs → `thermo_integration.dat`.
 
 Utilities:

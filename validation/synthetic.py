@@ -614,7 +614,7 @@ def rotors(rng):
 CM1 = 33356.40952                   #cm^-1 per fs^-1
 BOHR = 0.529177210903
 
-def entropy_2pt(corr,dof,T,mass,volume,dt,SR=None):#2PT entropy (kB per molecule) of a motion of correlation corr (eV, lags 0 .. window-1) (Lin et al.
+def entropy_2pt(corr,dof,T,mass,volume,dt,SR=None,gasvolume=None):#2PT entropy (kB per molecule) of a motion of correlation corr (eV, lags 0 .. window-1) (Lin et al.
     #2003, 2010) : spectrum of the correlation with a one-sided Hann taper over the window, fluidicity, gas-like Lorentzian (hard spheres for the
     #translation, rigid rotor of entropy SR for the rotation), solid-like quantum oscillators. Returns f and S
     from scipy.optimize import brentq
@@ -636,7 +636,7 @@ def entropy_2pt(corr,dof,T,mass,volume,dt,SR=None):#2PT entropy (kB per molecule
     if SR is None:
         y = f**2.5/delta**1.5
         z = (1+y+y*y-y**3)/(1-y)**3
-        SR = 2.5+math.log((2*math.pi*m*kTJ/HPLANCK**2)**1.5*volume*1e-30/f*z)+y*(3*y-4)/(1-y)**2
+        SR = 2.5+math.log((2*math.pi*m*kTJ/HPLANCK**2)**1.5*(volume if gasvolume is None else gasvolume)*1e-30/f*z)+y*(3*y-4)/(1-y)**2
         wgas = SR/3
     else:
         wgas = SR/dof
@@ -707,9 +707,10 @@ def rotors2pt(rng):
             x = np.array(x)
             return np.array([(x[:nsnap-j]*x[j:]).sum(axis=2).mean() for j in range(window)])*AMU_A2FS2
         ct, cr = corr(trn), corr(rot)
-        ft, St = entropy_2pt(ct,3,T,M,volume,dt)
+        gasvolume = abs(np.linalg.det(cell))/nm if name == 'oh' else volume                 #oh : rotations_umd.py -M gas, the gas-like units in the whole cell
+        ft, St = entropy_2pt(ct,3,T,M,volume,dt,gasvolume=gasvolume)
         fr, Sr = entropy_2pt(cr,dof,T,M,volume,dt,SR)
-        fte, Ste = entropy_2pt(3*KB*T*np.exp(-np.arange(window)*dt/taut),3,T,M,volume,dt)  #expected from exp(-t/tau) : within the noise of the run
+        fte, Ste = entropy_2pt(3*KB*T*np.exp(-np.arange(window)*dt/taut),3,T,M,volume,dt,gasvolume=gasvolume)  #expected from exp(-t/tau) : within the noise of the run
         fre, Sre = entropy_2pt(dof*KB*T*np.exp(-np.arange(window)*dt/taur),dof,T,M,volume,dt,SR)
         truth[name] = {'symmetry_number':sigma,'linear':bool(linear),'moments':[float(x) for x in mom],'S_rigid_rotor':SR,'volume':volume,
                        'f_trn':ft,'f_rot':fr,'S_trn':St,'S_rot':Sr,'T':T,'window':window,'T_trn':ct[0]/(3*KB),'T_rot':cr[0]/(dof*KB),

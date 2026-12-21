@@ -1,7 +1,7 @@
 {
  "about": "umd_workflow.py, pyrolite melt 3000 K",
  "environment": {
-  "commit": "3.5.8-dirty",
+  "commit": "3.5.9-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,7 +12,7 @@
   {
    "command": "umd_workflow.py -f pyrolite.a13.T3000K.outcar.umd.dat",
    "code": 0,
-   "time": 15.58
+   "time": 15.68
   }
  ],
  "numbers": {
@@ -211,6 +211,7 @@
   "pyrolite.a13.T3000K.outcar.2pt.dat Na negative": 0.037236369549638534,
   "pyrolite.a13.T3000K.outcar.2pt.dat Na volume": 24.35202127344197,
   "pyrolite.a13.T3000K.outcar.2pt.dat Na diameter": 3.032478522052767,
+  "pyrolite.a13.T3000K.outcar.2pt.dat Na S_mix": 2.0184208550597935,
   "pyrolite.a13.T3000K.outcar.2pt.dat Ca N": 2.0,
   "pyrolite.a13.T3000K.outcar.2pt.dat Ca Delta": 0.32455844311701654,
   "pyrolite.a13.T3000K.outcar.2pt.dat Ca f": 0.33414319513203006,
@@ -221,6 +222,7 @@
   "pyrolite.a13.T3000K.outcar.2pt.dat Ca negative": 0.026964481960103093,
   "pyrolite.a13.T3000K.outcar.2pt.dat Ca volume": 18.39302455118664,
   "pyrolite.a13.T3000K.outcar.2pt.dat Ca diameter": 3.3230588376748025,
+  "pyrolite.a13.T3000K.outcar.2pt.dat Ca S_mix": 1.3603556566602129,
   "pyrolite.a13.T3000K.outcar.2pt.dat Fe N": 4.0,
   "pyrolite.a13.T3000K.outcar.2pt.dat Fe Delta": 0.6718151976426893,
   "pyrolite.a13.T3000K.outcar.2pt.dat Fe f": 0.4614450007794123,
@@ -231,6 +233,7 @@
   "pyrolite.a13.T3000K.outcar.2pt.dat Fe negative": 0.015790137804165955,
   "pyrolite.a13.T3000K.outcar.2pt.dat Fe volume": 14.770462981217358,
   "pyrolite.a13.T3000K.outcar.2pt.dat Fe diameter": 2.522901079830088,
+  "pyrolite.a13.T3000K.outcar.2pt.dat Fe S_mix": 1.6639474381792136,
   "pyrolite.a13.T3000K.outcar.2pt.dat Mg N": 30.0,
   "pyrolite.a13.T3000K.outcar.2pt.dat Mg Delta": 0.39098210172639425,
   "pyrolite.a13.T3000K.outcar.2pt.dat Mg f": 0.3641039000391318,
@@ -241,6 +244,7 @@
   "pyrolite.a13.T3000K.outcar.2pt.dat Mg negative": 0.02564789072382946,
   "pyrolite.a13.T3000K.outcar.2pt.dat Mg volume": 14.675448225046399,
   "pyrolite.a13.T3000K.outcar.2pt.dat Mg diameter": 2.9313329138676956,
+  "pyrolite.a13.T3000K.outcar.2pt.dat Mg S_mix": 0.5819626014864417,
   "pyrolite.a13.T3000K.outcar.2pt.dat Al N": 3.0,
   "pyrolite.a13.T3000K.outcar.2pt.dat Al Delta": 0.21156634381681655,
   "pyrolite.a13.T3000K.outcar.2pt.dat Al f": 0.2724012804508097,
@@ -251,6 +255,7 @@
   "pyrolite.a13.T3000K.outcar.2pt.dat Al negative": 0.021210666044501017,
   "pyrolite.a13.T3000K.outcar.2pt.dat Al volume": 11.29227044427057,
   "pyrolite.a13.T3000K.outcar.2pt.dat Al diameter": 3.1584608499575335,
+  "pyrolite.a13.T3000K.outcar.2pt.dat Al S_mix": 1.127244225292551,
   "pyrolite.a13.T3000K.outcar.2pt.dat Si N": 24.0,
   "pyrolite.a13.T3000K.outcar.2pt.dat Si Delta": 0.19470111253700698,
   "pyrolite.a13.T3000K.outcar.2pt.dat Si f": 0.2615490132835055,
@@ -261,6 +266,7 @@
   "pyrolite.a13.T3000K.outcar.2pt.dat Si negative": 0.017007561531011732,
   "pyrolite.a13.T3000K.outcar.2pt.dat Si volume": 8.76963858449416,
   "pyrolite.a13.T3000K.outcar.2pt.dat Si diameter": 2.965423221963095,
+  "pyrolite.a13.T3000K.outcar.2pt.dat Si S_mix": 0.6079103786784096,
   "pyrolite.a13.T3000K.outcar.2pt.dat O N": 89.0,
   "pyrolite.a13.T3000K.outcar.2pt.dat O Delta": 0.2129215276352373,
   "pyrolite.a13.T3000K.outcar.2pt.dat O f": 0.2732503916222725,
@@ -271,6 +277,7 @@
   "pyrolite.a13.T3000K.outcar.2pt.dat O negative": 0.02203374367398493,
   "pyrolite.a13.T3000K.outcar.2pt.dat O volume": 15.64234262457587,
   "pyrolite.a13.T3000K.outcar.2pt.dat O diameter": 3.515105254269514,
+  "pyrolite.a13.T3000K.outcar.2pt.dat O S_mix": 0.12348747008072697,
   "pyrolite.a13.T3000K.outcar.2pt.dat all N": 153.0,
   "pyrolite.a13.T3000K.outcar.2pt.dat all Delta": NaN,
   "pyrolite.a13.T3000K.outcar.2pt.dat all f": 0.2960840479137348,
@@ -280,7 +287,8 @@
   "pyrolite.a13.T3000K.outcar.2pt.dat all S_2PT": 10.371065954927085,
   "pyrolite.a13.T3000K.outcar.2pt.dat all negative": 0.021938426589959713,
   "pyrolite.a13.T3000K.outcar.2pt.dat all volume": 14.359477124183009,
-  "pyrolite.a13.T3000K.outcar.2pt.dat all diameter": NaN
+  "pyrolite.a13.T3000K.outcar.2pt.dat all diameter": NaN,
+  "pyrolite.a13.T3000K.outcar.2pt.dat all S_mix": 0.37788082723551963
  },
  "files": {
   "pyrolite.a13.T3000K.outcar.vdos.thermo.dat": "d09f0163598d7e465153dc8531b7d360b5243d207fffa54222db2876bec14922",
@@ -295,7 +303,7 @@
   "pyrolite.a13.T3000K.outcar.diffusion.dat": "b5db284d3f45e763ee630361cb9a5e59101118db2ca84d996b210d38ef4e595e",
   "pyrolite.a13.T3000K.outcar.r1.popul.dat": "96345e21b6800f4da4c5d18e207e0531a2e8937d3344e571826a49a58ab1379b",
   "pyrolite.a13.T3000K.outcar.stress.scf.dat": "c40117022e520aecf9c10ae24f13e013818811dbcea145dd8dfbf9f084160f64",
-  "pyrolite.a13.T3000K.outcar.2pt.dat": "2dffcc308ba1409953e8cde8576f36542291ea05078dc8c92f3e4f7b5ae34730",
+  "pyrolite.a13.T3000K.outcar.2pt.dat": "f77f2fed1a5ebedb1c38b8c7c0dc922d1dee4bcb167f8ba45d5c43d89c1db97f",
   "pyrolite.a13.T3000K.outcar.r1.step.dat": "c59845bc31692bf9b0ce7bb0fbe99cca2f0f9df874390951293c5d932a4b4fb1",
   "pyrolite.a13.T3000K.outcar.vibr.dat": "680b2c7b0f60edbef286297fdc01b00eaccda9bb5e770ffe66819f095a05733c",
   "fullthermo.dat": "18f98a64baab242f7538f3a0ff6358da99f749ed69c2d4b23b7972ad8ad538f4",

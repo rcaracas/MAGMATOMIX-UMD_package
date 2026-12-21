@@ -1,7 +1,7 @@
 {
  "about": "rotations_umd.py on ice VII (LAMMPS DeePMD water + NaCl, 500 K, 10 GPa) : H2O dipoles",
  "environment": {
-  "commit": "3.0.1-dirty",
+  "commit": "3.5.9-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,27 +12,27 @@
   {
    "command": "LAMMPSParser2umd.py -f water.dump -l log.lammps",
    "code": 0,
-   "time": 35.34
+   "time": 35.5
   },
   {
    "command": "gofr_umd.py -f water.dump.umd.dat",
    "code": 0,
-   "time": 0.89
+   "time": 1.03
   },
   {
    "command": "analyze_gofr.py -f water.dump.gofr.dat",
    "code": 0,
-   "time": 0.74
+   "time": 0.75
   },
   {
    "command": "bonding_umd.py -f water.dump.umd.dat -c water.dump.maximum_bonds.inp",
    "code": 0,
-   "time": 1.06
+   "time": 1.22
   },
   {
    "command": "rotations_umd.py -f water.dump.umd.dat -c O -a H",
    "code": 0,
-   "time": 27.3
+   "time": 28.26
   }
  ],
  "numbers": {
@@ -136,10 +136,12 @@
   "water.dump.OH2.rot.dat S_total_(kB) error": 0.03327113780139484,
   "water.dump.OH2.rot.dat S_total_(J/mol/K) value": 41.77109456218199,
   "water.dump.OH2.rot.dat S_total_(J/mol/K) error": 0.2766316315080241,
-  "water.dump.OH2.rot.dat dS_translation_10%_volume_(kB) value": -0.0004339086340428011,
+  "water.dump.OH2.rot.dat dS_translation_10%_volume_(kB) value": -0.0005322757920689369,
   "water.dump.OH2.rot.dat dS_translation_10%_volume_(kB) error": NaN,
   "water.dump.OH2.rot.dat dS_rotation_10%_volume_(kB) value": -0.0026031519304534623,
-  "water.dump.OH2.rot.dat dS_rotation_10%_volume_(kB) error": NaN
+  "water.dump.OH2.rot.dat dS_rotation_10%_volume_(kB) error": NaN,
+  "water.dump.OH2.rot.dat volume_of_the_gas-like_units_(A3) value": 16.328533276712648,
+  "water.dump.OH2.rot.dat volume_of_the_gas-like_units_(A3) error": NaN
  },
  "files": {
   "water.dump.OH2.rot.time.dat": "4049949d34a42d389c169eb8d0dc705453a2021654b097c26cac53eabb0a324a",
@@ -153,7 +155,7 @@
   "water.dump.average_bonds.inp": "1afb674ebf97afcc79ff825ca0795129693f2a4a0f15b414f1a3df14277d6d33",
   "gofrs_summary.txt": "2daab29ac01900cc890e30e10cb12f6ed1144c0cfac0c15fa0c69addd02ceb6f",
   "water.dump.umd.dat": "04d0931d341fc36c0527448dd8eff13442045dbfdc0d6ee61b38581e272f59bd",
-  "water.dump.OH2.rot.dat": "dc3568a542f56afe8aeb3a28d8cc81d7861c45eaeb3141f0d570b8e42953ad58",
+  "water.dump.OH2.rot.dat": "4e4b597fcdc62e9511bbe8af1f57f0d4684f1e75013ecb6aadfd1066b3bf36b7",
   "water.dump.OH2.rot.2pt.dat": "e92f63acfb48e0f7763ae7b3f3c6b1fef7bf7dda743a7ca2a4af97ab0eefda10"
  }
 }

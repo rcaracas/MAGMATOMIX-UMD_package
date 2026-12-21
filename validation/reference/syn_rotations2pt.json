@@ -1,7 +1,7 @@
 {
  "about": "synthetic rigid rotors (H2O, CH4, OH) with Ornstein-Uhlenbeck translation and rotation : 2PT entropies, fluidicities, symmetry numbers, Bader volumes",
  "environment": {
-  "commit": "3.0.1-dirty",
+  "commit": "3.5.9-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,37 +12,37 @@
   {
    "command": "@synthetic.py rotors2pt",
    "code": 0,
-   "time": 9.82
+   "time": 9.62
   },
   {
    "command": "bonding_umd.py -f rotors2pt_h2o.umd.dat -l 1.2",
    "code": 0,
-   "time": 0.38
+   "time": 0.34
   },
   {
    "command": "bonding_umd.py -f rotors2pt_ch4.umd.dat -l 1.2",
    "code": 0,
-   "time": 0.37
+   "time": 0.35
   },
   {
    "command": "bonding_umd.py -f rotors2pt_oh.umd.dat -l 1.2",
    "code": 0,
-   "time": 0.36
+   "time": 0.31
   },
   {
-   "command": "rotations_umd.py -f rotors2pt_h2o.umd.dat -c O -a H -w 300 -t 300 -r 13 -V bader2pt",
+   "command": "rotations_umd.py -f rotors2pt_h2o.umd.dat -c O -a H -w 300 -t 300 -r 13 -V bader2pt -M none",
    "code": 0,
-   "time": 3.95
+   "time": 3.89
   },
   {
-   "command": "rotations_umd.py -f rotors2pt_ch4.umd.dat -c C -a H -w 300 -t 300 -r 13 -V C:20,H:5",
+   "command": "rotations_umd.py -f rotors2pt_ch4.umd.dat -c C -a H -w 300 -t 300 -r 13 -V C:20,H:5 -M none",
    "code": 0,
-   "time": 4.26
+   "time": 4.7
   },
   {
    "command": "rotations_umd.py -f rotors2pt_oh.umd.dat -c O -a H -w 300 -t 300 -r 13 -V 25",
    "code": 0,
-   "time": 4.28
+   "time": 4.04
   }
  ],
  "numbers": {
@@ -88,16 +88,16 @@
   "oh T_kin_rotation_(K)": 295.77078607665476,
   "oh fluidicity_translation": 0.3048749709879503,
   "oh fluidicity_rotation": 0.24981396084904145,
-  "oh S_translation_(kB)": 5.148080845593038,
+  "oh S_translation_(kB)": 6.4366386334720485,
   "oh S_rotation_(kB)": 1.8822179964613521,
   "oh fluidicity_translation against exp(-t/tau) : 5 block errors": 0.3048749709879503,
   "oh fluidicity_rotation against exp(-t/tau) : 5 block errors": 0.24981396084904145,
-  "oh S_translation_(kB) against exp(-t/tau) : 5 block errors": 5.148080845593038,
+  "oh S_translation_(kB) against exp(-t/tau) : 5 block errors": 6.4366386334720485,
   "oh S_rotation_(kB) against exp(-t/tau) : 5 block errors": 1.8822179964613521
  },
  "files": {
   "rotors2pt_h2o.OH2.rot.pair.dat": "b00ee34e7e735e466aca7b0460f5ac36b44f8a149a38bb7eeff67ae9c0ebe05c",
-  "rotors2pt_oh.OH.rot.dat": "4fca2c7e9e2e562dcfbec841f891282dff66f1acb6e3df45284076cdd48b9aab",
+  "rotors2pt_oh.OH.rot.dat": "889de07ce7a0a939ce2b29ff9fff5669eda8de270156d09429d23de99cb2e537",
   "rotors2pt_oh.OH.rot.shell.dat": "1fbf6d0086ee4ce46b16819378a79aa8452be40d4064b11df14932108341065a",
   "rotors2pt_ch4.umd.dat": "a283e24c13495f8ccfece1cc2c97b889f1d0771bd12627005be9fde5ad2f37c7",
   "rotors2pt_oh.umd.dat": "e1d73b1e6d3bcdc07dccc2a086b10cd167c09ff8a8e232ce80a973665ddf1edd",
@@ -109,13 +109,13 @@
   "rotors2pt_h2o.OH2.rot.shell.dat": "acd9dafe63cfb85ca01415aa40d5bb1fbaf1d733f06c9c0c8c6ceaaa11d8d71a",
   "rotors2pt_h2o.OH2.rot.2pt.dat": "118da3a77a63fe9744a5cbb293bbaee8783512ab155762eefe756f0fc50510bb",
   "rotors2pt_oh.OH.rot.pair.dat": "e8fa10644899e77bb3b449a99e861d024173308a19c32414fda21d4c98fd1a11",
-  "rotors2pt.truth.json": "8def95bd078c4bffcc4b71d56ff8dbaf89898ba1e16a68ea34a167a6faa8a72c",
+  "rotors2pt.truth.json": "d8c63f19d88401c482e83766e65e2d256d90fbf5a0df92ffe03f62316709c14b",
   "rotors2pt_oh.bonding.dat": "9541ac5c43f60c443464d644cd055f604248286076e2414b84e9730668bf57ad",
   "rotors2pt_oh.OH.rot.2pt.dat": "1dafa8eff135a1580a41649faeaaf7ab62cb5274a1ed28c96e0cdc818e93d7b2",
   "rotors2pt_ch4.CH4.rot.2pt.dat": "d9f2342cf6481873a6d9640921bcaf826c2afca6fa1797285cf5be8a8fb6de26",
-  "rotors2pt_ch4.CH4.rot.dat": "f5fa14518260e94880697c5b97752319cae4611c6e05d899959782dd3aeb32a7",
+  "rotors2pt_ch4.CH4.rot.dat": "92c387851b19dead51cd833e7c59a9a17a6fb42a51453390b0c509d2635f670c",
   "rotors2pt_h2o.umd.dat": "c11d03e18f6ca7120d9d649c9a43036ed7cc629b2197ca80f6af62698a52ccce",
-  "rotors2pt_h2o.OH2.rot.dat": "97e46c465bd6b0a38b4c97053261aa5c93bf27fc1a2c898c51ac3604ac59b090",
+  "rotors2pt_h2o.OH2.rot.dat": "122ec127642c4afc2bbd93c2d16eef7a5339f116dc6111bde6b0164a5df276ca",
   "rotors2pt_ch4.CH4.rot.time.dat": "daa0b4ac99591ffa37bf142802619c026b04d605c2b521445989323f66ba0a36",
   "rotors2pt_ch4.bonding.dat": "7790bcd187398ef9fff9c019f09b8cf638023d0c93d62ab87a3476d913bfd895",
   "rotors2pt_h2o.OH2.rot.map.dat": "9578041696279c51b299402b2dcc5589f4b062cf1ace0df1053317715d3ea48f",
