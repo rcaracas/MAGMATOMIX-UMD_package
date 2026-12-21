@@ -37,6 +37,8 @@ v3.5.7 (December 2026): msd_umd.py and analyze_msd.py fit D from the end of the 
 errors from blocks per element; VaspParser.py reads an OUTCAR cut in the middle of a line (a job stopped while VASP wrote it).
 v3.5.8 (December 2026): sites_umd.py, the interstitial atoms of solids: the sites they visit, their jumps, their trapping by an
 impurity (residence time, free energy); VaspParser.py ends its errors with the exit code 1.
+v3.5.9 (December 2026): vdos_thermo.py, 2PT entropy of mixtures: the volume of the atoms of each element from their Voronoi
+cells (it was the whole cell for each element); options -V and -R for other volumes.
 
 MAJOR AIMS for the v2.0:
 speciation: chemical (pair) bonds
