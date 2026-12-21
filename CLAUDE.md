@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. This file holds the essentials only
 
 ## Project overview
 
-UMD (Universal Molecular Dynamics; MAGMATOMIX/UMD in titles) is a Python package for post-processing ab initio and classical molecular dynamics runs. Everything works around one ASCII format, `<base>.umd.dat`: parsers write it from the outputs of VASP, ABINIT, CP2K, CASTEP, QBox, LAMMPS; analysis scripts read it and write `<base>.<kind>.dat` next to it. Current release: 3.5.9 (2026-12-21). The package stays independent of the simulation codes (parsers read their output files, no libraries of theirs).
+UMD (Universal Molecular Dynamics; MAGMATOMIX/UMD in titles) is a Python package for post-processing ab initio and classical molecular dynamics runs. Everything works around one ASCII format, `<base>.umd.dat`: parsers write it from the outputs of VASP, ABINIT, CP2K, CASTEP, QBox, LAMMPS; analysis scripts read it and write `<base>.<kind>.dat` next to it. Current release: 3.5.10 (2026-12-21). The package stays independent of the simulation codes (parsers read their output files, no libraries of theirs).
 
 ## Building and running
 
@@ -84,7 +84,7 @@ Utilities:
 Statistics used everywhere: errors of means from the integrated autocorrelation time (`mean_error`, `statistics`); errors of D and of the viscosity from blocks; never the error of a linear regression (~200× too small).
 
 ### Validation suite (`validation/`)
-`python3 validation/run_validation.py -c <cases>` runs the cases of `cases.py` in fresh folders of `validation/runs/` with links to `data/`, and compares key numbers (`probes.py`, readers independent of `src/`) and checksums with `reference/<case>.json`. Status OK, CHANGED (last digit), FAIL, CRASH, NEW. `syn_*` cases use `synthetic.py` (files with exact known answers; they run on GitHub without `data/`); `--full` adds the largest files; `--update` rewrites the references. 71 cases.
+`python3 validation/run_validation.py -c <cases>` runs the cases of `cases.py` in fresh folders of `validation/runs/` with links to `data/`, and compares key numbers (`probes.py`, readers independent of `src/`) and checksums with `reference/<case>.json`. Status OK, CHANGED (last digit), FAIL, CRASH, NEW. `syn_*` cases use `synthetic.py` (files with exact known answers; they run on GitHub without `data/`); `--full` adds the largest files; `--update` rewrites the references. 73 cases.
 
 ## Working conventions
 
@@ -105,12 +105,12 @@ Statistics used everywhere: errors of means from the integrated autocorrelation 
 
 - At a release: the version in `HEADER` and in `umd_processes_fast.headerumd`; the changelog of `README` (changes not yet released go in a "Since v X (not yet released)" section); `README.md`, `WINDOWS.md`, `ROADMAP`; `documentation/website/umd-package.html`; `examples/README.md` (expected numbers of the tutorial).
 - When a script, option or output changes: the components list of `README`, the flowchart (`documentation/make_flowchart.py` → SVG, PDF and PNG by headless Chrome), `documentation/umd-quick-help.html` → PDF, the graphical abstract (`make_graphical_abstract.py`: version, codes, cases).
-- `documentation/development-notes.md` is internal, never committed. `documentation/paper/` (LaTeX draft, describes 3.5.9) is **not committed** until the user says so; its corrections table lists the errors of former versions.
+- `documentation/development-notes.md` is internal, never committed. `documentation/paper/` (LaTeX draft, describes 3.5.10) is **not committed** until the user says so; its corrections table lists the errors of former versions.
 - The commands for rendering the figures (headless Chrome, page sizes) are in the development notes.
 
 ## Status and open items (2026-12-21)
 
 - All scripts are cleaned but `QBoxParser.py` (needs real QBox output).
 - Real files still wanted: ABINIT history files of an NPT run, of several elements, of other ionmov; a CASTEP NPT run, a non-orthogonal cell, a `.castep` output; a complete CP2K set (cell file, input, restart); a VASP 5 OUTCAR; a VASP NPT run (unwrapping corrected, checked on synthetic data only); thermodynamic-integration OUTCARs at λ < 1 (is TOTEN scaled by SCALEE?).
-- Not in step with 3.5.9: the webpage (its text is, to be pasted into WordPress by the user), the graphical abstract (drawn for 3.5, 60 cases). The paper describes 3.5.9 since 2026-12-21.
+- Not in step with 3.5.10: the webpage (its text is, to be pasted into WordPress by the user), the graphical abstract (drawn for 3.5, 60 cases). The paper describes 3.5.10 since 2026-12-21.
 - Next: large systems, releases 3.6–3.10 (`ROADMAP`); a Quantum ESPRESSO parser is planned there.

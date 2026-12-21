@@ -39,6 +39,8 @@ v3.5.8 (December 2026): sites_umd.py, the interstitial atoms of solids: the site
 impurity (residence time, free energy); VaspParser.py ends its errors with the exit code 1.
 v3.5.9 (December 2026): vdos_thermo.py, 2PT entropy of mixtures: the volume of the atoms of each element from their Voronoi
 cells (it was the whole cell for each element); options -V and -R for other volumes.
+v3.5.10 (December 2026): vdos_thermo.py -M, the choice of the entropy of mixing (gas-like atoms, none, Temkin, all);
+rotations_umd.py, the volume of molecular units diluted in a melt from the Voronoi cells of their atoms.
 
 MAJOR AIMS for the v2.0:
 speciation: chemical (pair) bonds
