@@ -1,0 +1,52 @@
+{
+ "about": "synthetic mixture on the fluorite lattice : exact Voronoi volumes of the atoms, 2PT fluidicities, hard-sphere diameters, S_gas",
+ "environment": {
+  "commit": "3.5.8-dirty",
+  "python": "3.14.2",
+  "numpy": "2.4.1",
+  "scipy": "1.17.0",
+  "platform": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+  "cpus": 16
+ },
+ "commands": [
+  {
+   "command": "@synthetic.py mixture2pt",
+   "code": 0,
+   "time": 2.51
+  },
+  {
+   "command": "vibrations_umd.py -f mixture2pt.umd.dat",
+   "code": 0,
+   "time": 0.75
+  },
+  {
+   "command": "vdos_thermo.py -f mixture2pt.umd.dat",
+   "code": 0,
+   "time": 1.91
+  }
+ ],
+ "numbers": {
+  "mixture2pt Voronoi volume of Si (A3)": 8.789062500000004,
+  "mixture2pt Delta of Si": 0.6573895959582409,
+  "mixture2pt fluidicity of Si": 0.4572699919559014,
+  "mixture2pt packing fraction of Si": 0.2652757281353438,
+  "mixture2pt hard-sphere diameter of Si (A)": 2.135450855817149,
+  "mixture2pt S_gas of Si (kB/atom)": 6.728171399622197,
+  "mixture2pt Voronoi volume of O (A3)": 11.230468750000005,
+  "mixture2pt Delta of O": 1.3439821940558756,
+  "mixture2pt fluidicity of O": 0.6032510291221242,
+  "mixture2pt packing fraction of O": 0.181407361306566,
+  "mixture2pt hard-sphere diameter of O (A)": 1.861452815327683,
+  "mixture2pt S_gas of O (kB/atom)": 7.931978865785914
+ },
+ "files": {
+  "mixture2pt.umd.dat": "d62ad1da6ab3621dd7072c8340ed9d4dea966e4b05c0f91d140f518f8b0c06ee",
+  "mixture2pt.truth.json": "3126ab0fe59080941da7606a20867741367377ec8890dbdd41f0ea797759d0bc",
+  "mixture2pt.vibr.dat": "e9a7ccf1e5aa516d00c08dc9eb1c7be3a76196962b0b341c6cee94c40af3660c",
+  "mixture2pt.vibr.err.dat": "13d39bc327fa5eaaa1be5af5bfe9d072cb74a23d17d29d7722a8bd462dd69d81",
+  "mixture2pt.2pt.dat": "eb6eed0138bf14c04a82a58a236230572fc8843c29cf426658929f66e184b7dd",
+  "mixture2pt.vacf.diffusion.dat": "5f50eb7a91d5523a8ea93a886fbe2b93e3fe01173de6ee3082720e48b91f90f4",
+  "mixture2pt.vdos.thermo.dat": "5e81b620df14dca8cf537465db10ffad6d897d5d9d06e2f04515b9b65c3fe545",
+  "mixture2pt.vels.scf.dat": "92c646c51180806427152d4fdc8ed93b3ea656e5ef64059e75174051415689a8"
+ }
+}

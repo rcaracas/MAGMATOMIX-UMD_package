@@ -1,7 +1,7 @@
 {
  "about": "umd_workflow.py, ZnS 1000 K, on-the-fly ML",
  "environment": {
-  "commit": "3.5.6-dirty",
+  "commit": "3.5.8-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,7 +12,7 @@
   {
    "command": "umd_workflow.py -f zns.T1000K.prod.outcar.umd.dat",
    "code": 0,
-   "time": 28.43
+   "time": 29.9
   }
  ],
  "numbers": {
@@ -89,6 +89,8 @@
   "zns.T1000K.prod.outcar.2pt.dat S S_solid": 6.302920168640706,
   "zns.T1000K.prod.outcar.2pt.dat S S_2PT": 6.302920168640706,
   "zns.T1000K.prod.outcar.2pt.dat S negative": 0.00023190597319568145,
+  "zns.T1000K.prod.outcar.2pt.dat S volume": 19.745658843338493,
+  "zns.T1000K.prod.outcar.2pt.dat S diameter": NaN,
   "zns.T1000K.prod.outcar.2pt.dat Zn N": 108.0,
   "zns.T1000K.prod.outcar.2pt.dat Zn Delta": 0.0,
   "zns.T1000K.prod.outcar.2pt.dat Zn f": 0.0,
@@ -97,6 +99,8 @@
   "zns.T1000K.prod.outcar.2pt.dat Zn S_solid": 8.434028359688114,
   "zns.T1000K.prod.outcar.2pt.dat Zn S_2PT": 8.434028359688114,
   "zns.T1000K.prod.outcar.2pt.dat Zn negative": 0.0003413878957801349,
+  "zns.T1000K.prod.outcar.2pt.dat Zn volume": 19.62034115666147,
+  "zns.T1000K.prod.outcar.2pt.dat Zn diameter": NaN,
   "zns.T1000K.prod.outcar.2pt.dat all N": 216.0,
   "zns.T1000K.prod.outcar.2pt.dat all Delta": NaN,
   "zns.T1000K.prod.outcar.2pt.dat all f": 0.0,
@@ -104,7 +108,9 @@
   "zns.T1000K.prod.outcar.2pt.dat all S_gas": 0.0,
   "zns.T1000K.prod.outcar.2pt.dat all S_solid": 7.36847426416441,
   "zns.T1000K.prod.outcar.2pt.dat all S_2PT": 7.36847426416441,
-  "zns.T1000K.prod.outcar.2pt.dat all negative": 0.0002866469344879082
+  "zns.T1000K.prod.outcar.2pt.dat all negative": 0.0002866469344879082,
+  "zns.T1000K.prod.outcar.2pt.dat all volume": 19.68299999999998,
+  "zns.T1000K.prod.outcar.2pt.dat all diameter": NaN
  },
  "files": {
   "zns.T1000K.prod.outcar.r1.popul.dat": "7388e5523a8c28a3404cd97eae3b82c2f607bcbbb550259161c795404b4ba27d",
@@ -112,7 +118,7 @@
   "zns.T1000K.prod.outcar.vels.scf.dat": "21ef4a02bfe3d91608522e49422a700677f2f66ab52d8bd10249cafd0f590103",
   "umd_workflow.summary.dat": "c0e422eff0550c313bcc6b231b531ecc4181df8206d6d7840be9d01ac27bf9a6",
   "umd_workflow.log": "not compared",
-  "zns.T1000K.prod.outcar.2pt.dat": "4c8b8a4ef1444441e7f9a71b83cd1dc13d5f5d5b9da8ab5c643f4321a8bc3f27",
+  "zns.T1000K.prod.outcar.2pt.dat": "35c26d87f318243f1199c9c11e89e4e9d0c254f42826ded5a35d9bf702483026",
   "zns.T1000K.prod.outcar.stress.scf.dat": "0cde266d62381c4c685d8c6d470af255cc7fc97b230ca9a0dce813d2b56d1c77",
   "zns.T1000K.prod.outcar.msd.blocks.dat": "e215f23679aa73b14948b82a7eb1566349e27cd4c57628f556f92b42296097a9",
   "zns.T1000K.prod.outcar.angles.dat": "c18bf129d571a062409e493184e96a0526f28a6faefd986e308f5d3cc1372d38",

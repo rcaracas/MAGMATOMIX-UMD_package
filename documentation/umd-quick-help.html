@@ -144,8 +144,8 @@ code { font-family:Menlo, Consolas, monospace; font-size:8.3pt; white-space:nowr
 <span class="cmd">vibrations_umd.py -f run.umd.dat -i skip -t T -w window -n 4 -a cart -v</span>
 <span class="io"><b>out:</b> <code>&lt;base&gt;.vels.scf.dat</code>, <code>.vibr.dat</code>, <code>.vibr.err.dat</code>, <code>.vacf.diffusion.dat</code></span></div>
 
-<div class="card"><span class="name">vdos_thermo.py</span> <span class="what">&mdash; harmonic thermodynamics from the vDOS (ZPE, E, F, S, Cv), quantum corrections, 2PT entropy of liquids.</span>
-<span class="cmd">vdos_thermo.py -f run.umd.dat -t 300,1000</span>
+<div class="card"><span class="name">vdos_thermo.py</span> <span class="what">&mdash; harmonic thermodynamics from the vDOS (ZPE, E, F, S, Cv), quantum corrections, 2PT entropy of liquids; in a mixture, the volume of the atoms of each element from their Voronoi cells (default), equal, or given.</span>
+<span class="cmd">vdos_thermo.py -f run.umd.dat -t 300,1000 -V voronoi|equal|cell|O:15.6,Si:8.8 -R O:1.38,Si:0.26</span>
 <span class="io"><b>out:</b> <code>&lt;base&gt;.vdos.thermo.dat</code>, <code>&lt;base&gt;.2pt.dat</code></span></div>
 
 <div class="card"><span class="name">thermo_integration_umd.py</span> <span class="what">&mdash; free energy and entropy by thermodynamic integration over runs at several &lambda; (VASP SCALEE); &ge; 8 &lambda;.</span>

@@ -753,6 +753,42 @@ def t_oscillators(folder,outs):
     return out
 
 
+def t_mixture2pt(folder,outs):#vdos_thermo.py, 2PT of a mixture (fluorite lattice, Ornstein-Uhlenbeck velocities) : the volumes of the atoms must be
+    #the exact Voronoi cells ; Delta, f, y, the diameter of the hard spheres and S_gas are computed again here from the vDOS, with these volumes
+    #for the density of each element and the whole cell for its gas-like atoms
+    import math
+    from scipy.optimize import brentq
+    t = truth_of(folder,'mixture2pt')
+    kB, h, c, amu = 1.380649e-23, 6.62607015e-34, 2.99792458e10, 1.66053906660e-27
+    lines = P.rows(os.path.join(folder,'mixture2pt.vibr.err.dat'),'\t')
+    names = lines[0]
+    data = np.array([[float(x) for x in r] for r in lines[1:]])
+    nu = data[:,0]
+    dnu = nu[1]-nu[0]
+    tab = P.table(os.path.join(folder,'mixture2pt.2pt.dat'),'element',sep='\t')
+    T = P.find(outs[2],r'Two-phase thermodynamic model \(2PT\) at\s+(\S+)\s+K')
+    out = []
+    for el in ('Si','O'):
+        n, m, v = t['counts'][el], t['masses'][el]*amu, t['volume'][el]
+        g = data[:,names.index('VDos_'+el)]
+        g = g*3*n/((g.sum()-0.5*(g[0]+g[-1]))*dnu)                      #normalized to 3 n modes
+        delta = 2*(g[0]/c)/(9*n)*math.sqrt(math.pi*kB*T/m)*(1/(v*1e-30))**(1/3)*(6/math.pi)**(2/3)
+        f = brentq(lambda f: 2*delta**-4.5*f**7.5-6*delta**-3*f**5-delta**-1.5*f**3.5+6*delta**-1.5*f**2.5+2*f-2,1e-12,1.0)
+        y = f**2.5/delta**1.5
+        z = (1+y+y*y-y**3)/(1-y)**3
+        shs = 2.5+math.log((2*math.pi*m*kB*T/h**2)**1.5*t['cell']*1e-30/(f*n)*z)+y*(3*y-4)/(1-y)**2
+        width = math.pi*g[0]/(6*f*n)
+        sgas = g[0]/width*math.atan(width*nu[-1])*shs/3/n               #the gas-like Lorentzian integrated up to the last frequency
+        row = tab[el]
+        out += [('mixture2pt Voronoi volume of '+el+' (A3)',row['volume'],v,1e-6*v),
+                ('mixture2pt Delta of '+el,row['Delta'],delta,1e-6*delta),
+                ('mixture2pt fluidicity of '+el,row['f'],f,1e-6),
+                ('mixture2pt packing fraction of '+el,row['y'],y,1e-6),
+                ('mixture2pt hard-sphere diameter of '+el+' (A)',row['diameter'],(6*y*v/(math.pi*f))**(1/3),1e-6),
+                ('mixture2pt S_gas of '+el+' (kB/atom)',row['S_gas'],sgas,2e-3*sgas)]
+    return out
+
+
 def t_stress(folder,outs):
     t = truth_of(folder,'stress')
     out = []
@@ -1091,6 +1127,9 @@ CASES += [
     Case('syn_vdos',[],[('@synthetic.py',['oscillators']),('vibrations_umd.py',['-f','oscillators.umd.dat']),
                         ('vdos_thermo.py',['-f','oscillators.umd.dat'])],truth=[t_oscillators],
          about='synthetic harmonic oscillators : vDOS peaks, Einstein ZPE, E, F, S, Cv'),
+    Case('syn_2pt',[],[('@synthetic.py',['mixture2pt']),('vibrations_umd.py',['-f','mixture2pt.umd.dat']),
+                       ('vdos_thermo.py',['-f','mixture2pt.umd.dat'])],truth=[t_mixture2pt],
+         about='synthetic mixture on the fluorite lattice : exact Voronoi volumes of the atoms, 2PT fluidicities, hard-sphere diameters, S_gas'),
     Case('syn_viscosity',[],[('@synthetic.py',['stress']),('viscosity_umd.py',['-f','stress.umd.dat','-e','250']),
                              ('viscosity_umd.py',['-f','stress.umd.dat','-e','250','-c','offdiag']),
                              ('averages.py',['-f','stress.umd.dat','-l'])],truth=[t_stress],

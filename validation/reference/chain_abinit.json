@@ -1,7 +1,7 @@
 {
  "about": "ABINIT run parsed, then the workflow",
  "environment": {
-  "commit": "3.5.6-dirty",
+  "commit": "3.5.8-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,12 +12,12 @@
   {
    "command": "AbinitParser.py -f abinit.exMD.output",
    "code": 0,
-   "time": 0.68
+   "time": 0.79
   },
   {
    "command": "umd_workflow.py -f abinit.exMD.output.umd.dat",
    "code": 0,
-   "time": 7.15
+   "time": 8.81
   }
  ],
  "numbers": {
@@ -53,7 +53,7 @@
   "abinit.exMD.output.umd.dat D_Fe_err": NaN,
   "abinit.exMD.output.umd.dat eta(Pa.s)": 0.0007869320079449952,
   "abinit.exMD.output.umd.dat eta_err": 0.00018955257115298927,
-  "abinit.exMD.output.umd.dat S_2PT(kB/atom)": 11.023043900388116,
+  "abinit.exMD.output.umd.dat S_2PT(kB/atom)": 11.389324673525259,
   "abinit.exMD.output.umd.dat dE_quantum(meV/atom)": 7.6757622033612565,
   "abinit.exMD.output.umd.dat dS_quantum(kB/atom)": 0.005351219577796297,
   "abinit.exMD.output.umd.dat dCv_quantum(kB/atom)": -0.010530220554038393,
@@ -96,7 +96,7 @@
   "abinit.exMD.output.vibr.err.dat": "07380056a1b5ad548126bc4ce198b84c30da65afd393e2120f1c94be28ee8e2e",
   "abinit.exMD.output.diffusion.dat": "6027b89a94b264e6b1f3cd5e3ca8e1a8a4e506c65d5c7daef5d02d552dacd34a",
   "abinit.exMD.output.vibr.dat": "ec8f3cd309af44ecf4d6ab0fa1cc8ee968a1b4bb2c9dfe5d7b6d2dea528e909a",
-  "umd_workflow.summary.dat": "1c52ee4020e48794d313c10a8a1a5f9a15cf329670e3fd48381300528b724d34",
+  "umd_workflow.summary.dat": "6ec7f1531b6afa6c5c26b931a08ef0dc77a6f3e6c04d69444811ea80421b2610",
   "abinit.exMD.output.r1.stat.dat": "7d6f99ca8f1a0081452f204b0d39db2a78c71e37cdc4b61c21a0843791bea37d",
   "umd_workflow.log": "not compared",
   "abinit.exMD.output.coordinations.inp": "e7ccb3c9b59d502e8e145a0231c7142f616b0105d49c02e6999440a5f7c5bb38",
@@ -116,7 +116,7 @@
   "abinit.exMD.output.check.dat": "4c8552afafdd2eb97c8fb5823f91d9f25624641e6eb5f0097531ccdb7ea551f8",
   "abinit.exMD.output.bondslives.dat": "ef2ededd806d204f5302e98c569d055f8071532dac4698ea96da189292f034aa",
   "abinit.exMD.output.vdos.thermo.dat": "de220816f02326043c6d206bcadbd2306c6a159eadb9c2501b0945d5d80bcd52",
-  "abinit.exMD.output.2pt.dat": "8126489c3e2dce3991e0b913f0140f9c4e046dcc68e2a74869ae62fd5de2db08",
+  "abinit.exMD.output.2pt.dat": "6af0165393e0a8b2e28e61795574f4cf6ce622f7b0d46aefcbde1fec33151c5a",
   "umd_workflow.done": "not compared",
   "abinit.exMD.output.angles.dat": "8950736fa136b41131de63bdd8a1afe3737390f2df3816b532415aea607ccc00",
   "abinit.exMD.output.vacf.diffusion.dat": "ba1625cd88b347c20d94ac9dbf0a45192964e170696ef467f054b5f880fc8809",

@@ -1,7 +1,7 @@
 {
  "about": "CASTEP run parsed, then the workflow",
  "environment": {
-  "commit": "3.5.6-dirty",
+  "commit": "3.5.8-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,12 +12,12 @@
   {
    "command": "CastepParser.py -f H.md",
    "code": 0,
-   "time": 0.82
+   "time": 0.85
   },
   {
    "command": "umd_workflow.py -f H.md.umd.dat",
    "code": 0,
-   "time": 4.99
+   "time": 5.46
   }
  ],
  "numbers": {
@@ -71,7 +71,7 @@
   "umd_workflow.log": "not compared",
   "H.md.maximum_bonds.inp": "267e772c342edb40659642d0a863ef621a44a4fd5b249cd1c301023641382431",
   "H.md.average_bonds.inp": "c5b1237be588a787281b5e597b4c22ed004e97788e7c7feec3b92f9b08344a7d",
-  "H.md.2pt.dat": "3b6f704ea6eb947ec73ae64dfbbb70c0ce452f04192eea6afb60db231d61cda3",
+  "H.md.2pt.dat": "177748ddb571c49e7c6df6f7d4b69155685ad5d40799886a718d8f98d704ea6d",
   "H.md.vacf.diffusion.dat": "41451d172f7d599a9bdd217362414c50c10bb1b42b2c305005d2ebd8bb63c3e7",
   "H.md.visc.dat": "69969f513d19aad4f2c7e461794b1d8fb8d8a1a25fe36a2722ccba18349ce6ad",
   "H.md.vibr.err.dat": "b758ec2d355465922d49ae3a7050b131e105ddd70fd6fcd295df755c36e5a644",

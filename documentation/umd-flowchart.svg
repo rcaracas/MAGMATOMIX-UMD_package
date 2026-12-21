@@ -206,7 +206,7 @@
 <path d="M 884 712 L 926.803 704.454 L 908.147 696.304 L 908.273 675.947 Z" fill="url(#grayfill)" stroke="#231F20" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M 1056 682 L 1056 770" fill="none" stroke="#231F20" stroke-width="2"/>
 <path d="M 1056 770 L 1062.5 754 L 1056 758 L 1049.5 754 Z" fill="#231F20"/>
-<text x="1070" y="724" font-family="'Myriad Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" fill="#782F9A" text-anchor="start" font-weight="normal"><tspan x="1070" dy="0">vdos_thermo.py -f -t</tspan></text>
+<text x="1070" y="724" font-family="'Myriad Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" fill="#782F9A" text-anchor="start" font-weight="normal"><tspan x="1070" dy="0">vdos_thermo.py -f -t -V</tspan></text>
 <rect x="966" y="772" width="180" height="60" fill="white" stroke="#231F20" stroke-width="3.2"/>
 <text x="1056" y="808.65" font-family="Helvetica, 'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#231F20" text-anchor="middle" font-weight="normal"><tspan x="1056" dy="0">.vdos.thermo.</tspan></text>
 <rect x="966" y="832" width="180" height="60" fill="white" stroke="#231F20" stroke-width="3.2"/>

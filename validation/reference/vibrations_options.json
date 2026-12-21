@@ -1,7 +1,7 @@
 {
  "about": "vibrations along a, b, c of a hexagonal cell, no taper, smoothing ; vdos_thermo at two temperatures",
  "environment": {
-  "commit": "2.14-dirty",
+  "commit": "3.5.8-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -17,7 +17,7 @@
   {
    "command": "vdos_thermo.py -f al2o3.new.umd.dat -t 300,1500",
    "code": 0,
-   "time": 0.75
+   "time": 3.52
   }
  ],
  "numbers": {
@@ -64,7 +64,7 @@
   "al2o3.new.vibr.err.dat": "0c741de8e6342132887abeb19bacfc0aa84632ee222197d45936c1d8e0d67425",
   "al2o3.new.vibr.axes.dat": "25c0972328ffc3cb5f13752ed450d404361f2b5f30186e300c06a48e93a96c95",
   "al2o3.new.vdos.thermo.dat": "3795e1a863ad95269fd0c38e8fcd05ff03a65e30a01f26992c190798c022c218",
-  "al2o3.new.2pt.dat": "9dc08e550b6dc9655a62b22e1ebce95416c4c41c2d3553389f5710f11e4c97fe",
+  "al2o3.new.2pt.dat": "fd2bac2d0c3a4d42f098cdc7404e9c802702e3031e7f08e0ad9230f3dc465d45",
   "al2o3.new.vels.scf.dat": "1ec23779bd1abb007821002556205bb3052d757fabb401afea143889f5cc0792"
  }
 }

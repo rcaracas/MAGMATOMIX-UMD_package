@@ -1,7 +1,7 @@
 {
  "about": "the workflow on small and odd files (1 snapshot, 2 steps, 5 atoms...) ; umd_clean listing",
  "environment": {
-  "commit": "3.5.6-dirty",
+  "commit": "3.5.8-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,12 +12,12 @@
   {
    "command": "umd_workflow.py",
    "code": 0,
-   "time": 87.05
+   "time": 88.39
   },
   {
    "command": "umd_clean.py",
    "code": 0,
-   "time": 0.13
+   "time": 0.14
   }
  ],
  "numbers": {
@@ -448,7 +448,7 @@
   "test.8atoms10stepa.check.dat": "b36596bdee8ab6d2d37cd5e9648621146b817e9b04d7bdc1266f37165b1965bb",
   "test.glycine-1step.check.dat": "e148371a25636342b53453f292db17fee69d39ddb1dae6118b6ee8236493c9b9",
   "outcar.vels.scf.dat": "d03abc6b348ca787559aa771f80961c6f98eb6da01a14ede02ab9cafaf344832",
-  "short.at6.2pt.dat": "385c29442b57025c827fdf3d01c079f9a49c37bc8f8df5bbbf228a94ab4c0baf",
+  "short.at6.2pt.dat": "32e98bdb27609fafa0b8fec711f9ec34a48d15be094059cddbedf6e2a31d1f16",
   "test.5atoms2step.coordinations.inp": "6a23d3c33383a02139e6981b3114938ded777adea44d8b0f7ffc24daffaaba65",
   "short.at2.diffusion.dat": "a1a35e1056ae6090c4d42aca4f140d7c8d40591976124dfff0783d3b5c6223c5",
   "short.at6.bonding.dat": "062bb1a63f8ac61b40f132746f738f51e16712dabac1a6ea8c6ab4048d6ad1c1",
@@ -456,10 +456,10 @@
   "test.average_bonds.inp": "36c97000841edb3377c43aa57b7258df8386ed090f2474912de322f8da08c8ba",
   "test.maximum_bonds.inp": "36c97000841edb3377c43aa57b7258df8386ed090f2474912de322f8da08c8ba",
   "short.at1.gofr.dat": "83f9084af9cc6cf694197d7f6af6ca71562890658205a588d56870b16e77ed95",
-  "outcar.2pt.dat": "d6d978edea581ba2f7965a942997b917d5ec7b0ed37a4c18a498daaa172c9468",
+  "outcar.2pt.dat": "56450a90498d1a94f5566a44f7bc0e3a6d8d93486a22f476715e93611f1ed2a4",
   "short.at6.diffusion.dat": "514ab0edfd36423a355d95ab4d938623e05b656418c21d7b19767867f4ea2411",
   "umd_workflow.summary.dat": "32fb3e6416f3e95648582a96145ea4525afb73436368a64c71a95f84d14ea8c6",
-  "test.2pt.dat": "465adbcd89e32e688be0f89bd16858c376544d570ca1df0f52016e13cb6fcb9f",
+  "test.2pt.dat": "3284e6c755ae90d2f344ff5ae0cdd99a8eb748da5ddf769f5ed635292a711da7",
   "test.msd.blocks.dat": "9fa8953ad27ebaba44c0074a145f5a03418b219dd76bdbc15749271fb4d121e6",
   "test.8atoms10stepa.coordinations.inp": "1898fcd84a96f8a74d538d37b4a5b44ac35fdd9aa4441496d4e45b6d1ee80e1e",
   "umd_workflow.log": "not compared",
@@ -546,7 +546,7 @@
   "test.glycine-10steps.angles.dat": "66cb44ed196f7e097e1bf16501487e906f37a0f580c2e2a40b6b40f8d0d6a896",
   "short.at1.average_bonds.inp": "1898fcd84a96f8a74d538d37b4a5b44ac35fdd9aa4441496d4e45b6d1ee80e1e",
   "short.at1.maximum_bonds.inp": "1898fcd84a96f8a74d538d37b4a5b44ac35fdd9aa4441496d4e45b6d1ee80e1e",
-  "short.at2.2pt.dat": "1e466b4a8e264dea06dfaab279c500dc393f083cb4dc3b079eac65e665125aeb",
+  "short.at2.2pt.dat": "1e2d6bb537a0c09c69c78fef43b2e6975b8b9238381577725df61f1362d0087e",
   "short.at1.bonding.dat": "bc999dbaa75f0544e311d840126982da71966a60509107567a8010b60ee7aefc",
   "short.at2.vibr.dat": "b6f4efb6208799cd79c72bb26409a5c3006b391db1c47dcf8f04c5b7088ed1c4",
   "short.at6.vibr.err.dat": "319dea8debeaace77287719f446bcbcdce3aad95d9e2211065f4bbbbb21f3a0c",

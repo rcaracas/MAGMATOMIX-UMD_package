@@ -1,7 +1,7 @@
 {
  "about": "LAMMPS water parsed, then the workflow",
  "environment": {
-  "commit": "3.5.6-dirty",
+  "commit": "3.5.8-dirty",
   "python": "3.14.2",
   "numpy": "2.4.1",
   "scipy": "1.17.0",
@@ -12,12 +12,12 @@
   {
    "command": "LAMMPSParser2umd.py -f test.dump -l log.lammps",
    "code": 0,
-   "time": 2.51
+   "time": 2.49
   },
   {
    "command": "umd_workflow.py -f test.dump.umd.dat",
    "code": 0,
-   "time": 9.72
+   "time": 13.01
   }
  ],
  "numbers": {
@@ -50,7 +50,7 @@
   "test.dump.umd.dat D_H_err": 6.124901006422859e-10,
   "test.dump.umd.dat eta(Pa.s)": 0.0010555720458084047,
   "test.dump.umd.dat eta_err": 0.00018759773913734108,
-  "test.dump.umd.dat S_2PT(kB/atom)": 3.538068407570716,
+  "test.dump.umd.dat S_2PT(kB/atom)": 3.734497246901038,
   "test.dump.umd.dat dE_quantum(meV/atom)": 127.01242303021806,
   "test.dump.umd.dat dS_quantum(kB/atom)": 0.9323139844901663,
   "test.dump.umd.dat dCv_quantum(kB/atom)": -1.0354380971565693,
@@ -82,7 +82,7 @@
   "test.dump.r1.lifetimes.pdf": "not compared",
   "test.dump.r1.step.dat": "ae54416a0fbbaa7688f05fff8d2f1cfe6452568467f92c51a8b70451bef501e2",
   "test.dump.r1.popul.dat": "a059c07b73700f1e7ccc9f758b176779dc9169df4b0e11f36f560a076cbaa1a9",
-  "umd_workflow.summary.dat": "daee255cd7fbe08caac4bce957772759ab94aed98c0cc30d07bac731cec81e88",
+  "umd_workflow.summary.dat": "193738cbae3b81dd869532e54b8bf445e17f668a4d9df644a832eca11f09aafc",
   "umd_workflow.log": "not compared",
   "test.dump.vels.scf.dat": "7d157788d70f660297db3141fda1db2f3350d6aeaf30345fd1ee65c755e742cc",
   "test.dump.umd.dat": "4355fab80895e00386eba920125a9f4c1dec2b8217de2523f9af2634cea50c76",
@@ -101,7 +101,7 @@
   "umd_workflow.done": "not compared",
   "test.dump.gofr.dat": "30276a86aca7be4ac3aa9144cf103575551c59e5708e82e75d77a927164b4d85",
   "test.dump.vibr.err.dat": "d4b908262f01dee707d4f5297db9cdb043b94a13749cf6c92db3b0d786464b29",
-  "test.dump.2pt.dat": "455517d35def12f22e43f67e341fac9b3a5743ad7378f12c2b61abad66200106",
+  "test.dump.2pt.dat": "fcb1f131b6bb49900e2a04f021c400e1167ddf625438566bb2997c384320a277",
   "test.dump.bonding.dat": "49936b52fd272753d70c2cf3f35a75ae29f30dd7965094e3f4f95f36eb08e230",
   "test.dump.vacf.diffusion.dat": "7f7d4024c26beaffac85e06eeb024ba78dab47523a9a9931806716d1f73cc42c",
   "test.dump.maximum_bonds.inp": "4ff023939d94e80ab1a57ec160376d45c083b623da3474e76f1e0cf01be9fb9a",

@@ -72,7 +72,7 @@ Transport:
 
 Thermodynamics:
 - `averages.py` — means of any field. The default line `file #PstdTstdEstd nsteps P stdev_P T stdev_T E stdev_E` may be parsed downstream: keep it stable. `-a` → `fullthermo.dat` (density, P, T, E, Cv with errors).
-- `vdos_thermo.py` — harmonic thermodynamics and quantum corrections from the vDOS, 2PT entropy of liquids → `.vdos.thermo.dat`, `.2pt.dat`.
+- `vdos_thermo.py` — harmonic thermodynamics and quantum corrections from the vDOS, 2PT entropy of liquids (in a mixture each element has the density of the volume of its atoms: mean Voronoi cell by default, `-V equal`, `cell` as up to 3.5.8, or given, `-R` radii; its gas-like atoms move in the whole cell) → `.vdos.thermo.dat`, `.2pt.dat`.
 - `thermo_integration_umd.py` — free energy and entropy by thermodynamic integration over λ runs → `thermo_integration.dat`.
 
 Utilities:
@@ -84,7 +84,7 @@ Utilities:
 Statistics used everywhere: errors of means from the integrated autocorrelation time (`mean_error`, `statistics`); errors of D and of the viscosity from blocks; never the error of a linear regression (~200× too small).
 
 ### Validation suite (`validation/`)
-`python3 validation/run_validation.py -c <cases>` runs the cases of `cases.py` in fresh folders of `validation/runs/` with links to `data/`, and compares key numbers (`probes.py`, readers independent of `src/`) and checksums with `reference/<case>.json`. Status OK, CHANGED (last digit), FAIL, CRASH, NEW. `syn_*` cases use `synthetic.py` (files with exact known answers; they run on GitHub without `data/`); `--full` adds the largest files; `--update` rewrites the references. 70 cases.
+`python3 validation/run_validation.py -c <cases>` runs the cases of `cases.py` in fresh folders of `validation/runs/` with links to `data/`, and compares key numbers (`probes.py`, readers independent of `src/`) and checksums with `reference/<case>.json`. Status OK, CHANGED (last digit), FAIL, CRASH, NEW. `syn_*` cases use `synthetic.py` (files with exact known answers; they run on GitHub without `data/`); `--full` adds the largest files; `--update` rewrites the references. 71 cases.
 
 ## Working conventions
 
@@ -105,12 +105,12 @@ Statistics used everywhere: errors of means from the integrated autocorrelation 
 
 - At a release: the version in `HEADER` and in `umd_processes_fast.headerumd`; the changelog of `README` (changes not yet released go in a "Since v X (not yet released)" section); `README.md`, `WINDOWS.md`, `ROADMAP`; `documentation/website/umd-package.html`; `examples/README.md` (expected numbers of the tutorial).
 - When a script, option or output changes: the components list of `README`, the flowchart (`documentation/make_flowchart.py` → SVG, PDF and PNG by headless Chrome), `documentation/umd-quick-help.html` → PDF, the graphical abstract (`make_graphical_abstract.py`: version, codes, cases).
-- `documentation/development-notes.md` is internal, never committed. `documentation/paper/` (LaTeX draft, describes 3.5.7) is **not committed** until the user says so; its corrections table lists the errors of former versions.
+- `documentation/development-notes.md` is internal, never committed. `documentation/paper/` (LaTeX draft, describes 3.5.8) is **not committed** until the user says so; its corrections table lists the errors of former versions.
 - The commands for rendering the figures (headless Chrome, page sizes) are in the development notes.
 
 ## Status and open items (2026-12-17)
 
 - All scripts are cleaned but `QBoxParser.py` (needs real QBox output).
 - Real files still wanted: ABINIT history files of an NPT run, of several elements, of other ionmov; a CASTEP NPT run, a non-orthogonal cell, a `.castep` output; a complete CP2K set (cell file, input, restart); a VASP 5 OUTCAR; a VASP NPT run (unwrapping corrected, checked on synthetic data only); thermodynamic-integration OUTCARs at λ < 1 (is TOTEN scaled by SCALEE?).
-- Not in step with 3.5.8: the webpage (its text is, to be pasted into WordPress by the user), the graphical abstract (drawn for 3.5, 60 cases). The paper describes 3.5.7 (2026-12-16) and stays there: 3.5.8 adds `sites_umd.py`, which it does not mention.
+- Not in step with 3.5.8: the webpage (its text is, to be pasted into WordPress by the user), the graphical abstract (drawn for 3.5, 60 cases). The paper describes 3.5.8 since 2026-12-17.
 - Next: large systems, releases 3.6–3.10 (`ROADMAP`); a Quantum ESPRESSO parser is planned there.

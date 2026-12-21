@@ -26,6 +26,9 @@
 #               P_l(u(0).u(t)) is f_l^t with f_l known) : rotors (H2O in pairs, parallel head to tail at 3.0 A or antiparallel at 3.6 A, in a
 #               triclinic cell changing at every snapshot), methane (CH4 in pairs, same orientation at 4.0 A or inverted at 4.6 A),
 #               sixstate (H2O with the dipole jumping between 6 directions), gaps (one H2O losing an H for 10 and for 100 snapshots)
+#   mixture2pt  Si on a face-centred cubic lattice and O in its tetrahedral voids (the fluorite structure), fixed, with Ornstein-Uhlenbeck
+#               velocities : the Voronoi cells are known exactly, 9/128 a^3 for Si (an octahedron cut by the planes of its 8 O) and
+#               23/256 a^3 for O ; they are the volumes of the atoms in the 2PT model of a mixture (vdos_thermo.py)
 #   rotors2pt   rigid molecules on a lattice, the velocity of their centre of mass and their angular velocity in the body frame (each component
 #               weighted by its moment of inertia) as Ornstein-Uhlenbeck processes : the correlations of translation and rotation are 3 kT
 #               exp(-t/tau) (2 kT for a linear molecule, its angular velocity in the frame of the cell, as rotations_umd.py takes it) ; the truth is
@@ -333,6 +336,34 @@ def oscillators(rng):
         truth[el] = {'ZPE':3*e/2*1000,'E':3*(e/2+e/math.expm1(xx))*1000,'Cv':3*xx*xx*math.exp(xx)/math.expm1(xx)**2,
                      'S':3*(xx/math.expm1(xx)-math.log(1-math.exp(-xx))),'F':3*(e/2+KB*T*math.log(1-math.exp(-xx)))*1000}
     write_truth('oscillators',truth)
+
+
+def mixture2pt(rng):
+    elements, counts = ['Si','O'], [32,64]
+    n = sum(counts)
+    a, rep = 5.0, 2                                                     #cubic cell of the fluorite structure, A ; 2 x 2 x 2 of them
+    T = 3000.0
+    tau = {'Si':20.0,'O':35.0}                                          #fs
+    dt = 1.0
+    nsnap = 4000
+    fcc = [[0,0,0],[.5,.5,0],[.5,0,.5],[0,.5,.5]]
+    voids = [[i,j,k] for i in (.25,.75) for j in (.25,.75) for k in (.25,.75)]
+    cells = [[i,j,k] for i in range(rep) for j in range(rep) for k in range(rep)]
+    x = a*np.array([np.add(c,b) for b in fcc for c in cells]+[np.add(c,b) for b in voids for c in cells])
+    cell = cell_from(rep*a,rep*a,rep*a,90,90,90)
+    masses = np.repeat([MASS[e] for e in elements],counts)
+    taus = np.repeat([tau[e] for e in elements],counts)
+    sv = np.sqrt(KB*T/(masses*AMU_A2FS2))                              #A/fs, per component
+    phi = np.exp(-dt/taus)
+    v = rng.normal(size=(n,3))*sv[:,None]
+    umd = UMD('mixture2pt.umd.dat',elements,counts)
+    for s in range(nsnap):
+        if s:
+            v = phi[:,None]*v+np.sqrt(1-phi**2)[:,None]*sv[:,None]*rng.normal(size=(n,3))
+        umd.snapshot(s*dt,dt,cell,x,x,v,fields={'Temperature':T})      #the atoms stay on their sites : only the velocities move
+    umd.close()
+    write_truth('mixture2pt',{'T':T,'cell':(rep*a)**3,'counts':dict(zip(elements,counts)),'masses':{e:MASS[e] for e in elements},
+                              'volume':{'Si':9.0/128.0*a**3,'O':23.0/256.0*a**3}})
 
 
 def stress(rng):
@@ -1818,7 +1849,7 @@ def sites(rng):
     write_truth('sites',truth)
 
 
-KINDS = {'idealgas':idealgas,'fcc':fcc,'water':water,'randomwalk':randomwalk,'ou':ou,'oscillators':oscillators,'stress':stress,'ti':ti,
+KINDS = {'idealgas':idealgas,'fcc':fcc,'water':water,'randomwalk':randomwalk,'ou':ou,'oscillators':oscillators,'mixture2pt':mixture2pt,'stress':stress,'ti':ti,
          'faults':faults,'rotors':rotors,'rotors2pt':rotors2pt,'composition':composition,'idealgas_gz':idealgas_gz,'alloy':alloy,'blink':blink,'exchange':exchange,'persist':persist,'bubbles':bubbles,'degassing':degassing,'interface':interface,'molecules':molecules,'twophase':twophase,'msrd':msrd,'sites':sites,'castep':castep,'abinit':abinit,'vasp':vasp}
 
 if __name__ == '__main__':
